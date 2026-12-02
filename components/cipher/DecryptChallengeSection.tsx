@@ -86,6 +86,168 @@ async function attemptWebCryptoDecrypt(rawKeyInput: string): Promise<string> {
 const SCRAMBLE_CHARS = '0123456789ABCDEF!@#$%&*<>[]{}~';
 
 /* -------------------------------------------------------------------------- */
+/*  Animated Black Cryptographic Atmosphere (Rising Hex Embers + Vault Dial)  */
+/* -------------------------------------------------------------------------- */
+const CipherAtmosphere: React.FC<{
+  status: 'idle' | 'decrypting' | 'scrambling' | 'success' | 'error';
+  pointerRef: React.MutableRefObject<{ x: number; y: number }>;
+}> = ({ status, pointerRef }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const statusRef = useRef(status);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+
+    const tokens = ['01', '10', 'A2', 'F9', '0x', '7C', 'E4', '##', '::'];
+    const particles = Array.from({ length: 44 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      speed: 0.014 + Math.random() * 0.022,
+      size: 9 + (i % 3) * 1.5,
+      alpha: 0.1 + Math.random() * 0.22,
+      token: tokens[i % tokens.length],
+      phase: Math.random() * Math.PI * 2,
+      accent: i % 3 === 0,
+    }));
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = parent.clientWidth;
+      height = parent.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+
+    const draw = (now: number) => {
+      const t = reduced ? 0 : now * 0.001;
+      ctx.clearRect(0, 0, width, height);
+
+      const px = pointerRef.current.x;
+      const py = pointerRef.current.y;
+
+      for (const p of particles) {
+        const yNorm = ((p.y - t * p.speed) % 1 + 1) % 1;
+        const xPos = p.x * width + Math.sin(t * 0.7 + p.phase) * 14;
+        const yPos = yNorm * height;
+
+        // Soft fade near top & bottom edges
+        const edgeFade = Math.sin(yNorm * Math.PI);
+        let boost = 0;
+        if (px > 0 && py > 0) {
+          const dist = Math.hypot(xPos - px, yPos - py);
+          if (dist < 160) boost = (1 - dist / 160) * 0.45;
+        }
+
+        const finalAlpha = Math.min(0.75, (p.alpha + boost) * edgeFade);
+        if (finalAlpha <= 0.01) continue;
+
+        ctx.font = `500 ${p.size}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.fillStyle =
+          statusRef.current === 'success'
+            ? '#34D399'
+            : p.accent || boost > 0.12
+            ? '#E06D43'
+            : '#F2EFE9';
+        ctx.globalAlpha = finalAlpha;
+        ctx.fillText(p.token, xPos, yPos);
+      }
+
+      ctx.globalAlpha = 1;
+      if (!reduced) rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [pointerRef]);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Subtle calibrated dot matrix with radial edge fade */}
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.075)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_82%)]" />
+
+      {/* Warm terracotta core + subtle indigo rim depth */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(224,109,67,0.14),rgba(199,91,50,0.04)_52%,transparent)] blur-2xl" />
+      <div className="absolute top-[18%] left-[12%] w-[360px] h-[360px] rounded-full bg-[radial-gradient(closest-side,rgba(96,165,250,0.07),transparent)] blur-2xl" />
+
+      {/* Rotating Cryptographic Vault Dial Rings */}
+      <motion.svg
+        viewBox="0 0 600 600"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] sm:w-[760px] sm:h-[760px] opacity-[0.12]"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
+      >
+        <circle
+          cx="300"
+          cy="300"
+          r="280"
+          fill="none"
+          stroke="#F2EFE9"
+          strokeWidth="1"
+          strokeDasharray="4 10"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="225"
+          fill="none"
+          stroke="#E06D43"
+          strokeWidth="1.2"
+          strokeDasharray="28 14 6 14"
+        />
+      </motion.svg>
+
+      <motion.svg
+        viewBox="0 0 600 600"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[460px] sm:w-[540px] sm:h-[540px] opacity-[0.09]"
+        animate={{ rotate: -360 }}
+        transition={{ duration: 65, repeat: Infinity, ease: 'linear' }}
+      >
+        <circle
+          cx="300"
+          cy="300"
+          r="250"
+          fill="none"
+          stroke="#F2EFE9"
+          strokeWidth="1"
+          strokeDasharray="2 16"
+        />
+      </motion.svg>
+
+      {/* Live Rising Hex/Binary Embers */}
+      <canvas ref={canvasRef} className="absolute inset-0" />
+
+      {/* Top & Bottom Edge Fade to #000000 */}
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#000000] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#000000] to-transparent" />
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
 /*  Dasai-Style Glossy Pixel-LED Mochi Orb                                    */
 /* -------------------------------------------------------------------------- */
 // 5x7 pixel eye mask (1 = lit LED, 2 = subtle inner pupil dim, 0 = off)
@@ -271,6 +433,7 @@ export const DecryptChallengeSection: React.FC = () => {
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
 
   const sectionRef = useRef<HTMLElement>(null);
+  const pointerRef = useRef({ x: -1, y: -1 });
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const scrambleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -342,8 +505,11 @@ With the help of this decoding key and the parameters above, please derive the A
     const sec = sectionRef.current;
     if (!sec) return;
     const r = sec.getBoundingClientRect();
-    const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-    const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    pointerRef.current = { x, y };
+    const nx = (x / Math.max(1, r.width) - 0.5) * 2;
+    const ny = (y / Math.max(1, r.height) - 0.5) * 2;
     setPointerOffset({ x: nx, y: ny });
   };
 
@@ -436,31 +602,13 @@ With the help of this decoding key and the parameters above, please derive the A
       ref={sectionRef}
       id="decrypt-this"
       onMouseMove={handleSectionMouseMove}
-      onMouseLeave={() => setPointerOffset({ x: 0, y: 0 })}
+      onMouseLeave={() => {
+        pointerRef.current = { x: -1, y: -1 };
+        setPointerOffset({ x: 0, y: 0 });
+      }}
       className="relative py-28 sm:py-36 bg-[#000000] border-t border-white/[0.08] overflow-hidden select-none scroll-mt-24"
     >
-      {/* Pure Black Backdrop with Radial Vignette, Subtle Warm Core & Calibrated Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.065)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-transform duration-700 ease-out"
-        style={{
-          transform: `translate3d(${pointerOffset.x * 18}px, ${pointerOffset.y * 14}px, 0)`,
-          background:
-            'radial-gradient(620px circle at 50% 48%, rgba(224, 109, 67, 0.11), rgba(224, 109, 67, 0.03) 45%, transparent 72%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full border border-white/[0.035]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[820px] rounded-full border border-white/[0.025]"
-      />
+      <CipherAtmosphere status={status} pointerRef={pointerRef} />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="relative lg:min-h-[600px] flex flex-col items-center justify-center">
