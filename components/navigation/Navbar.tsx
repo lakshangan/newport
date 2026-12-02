@@ -9,10 +9,10 @@ import { AsciiGlitchRipple } from '@/components/ui/AsciiGlitchRipple';
 import { ShinyText } from '@/components/ui/ShinyText';
 
 const NAV_ITEMS = [
-  { id: 'about', label: 'About', num: '01' },
-  { id: 'showcase', label: 'Projects', num: '02' },
-  { id: 'experience', label: 'Experience', num: '03' },
-  { id: 'contact', label: 'Contact', num: '04' },
+  { id: 'about', label: 'About' },
+  { id: 'showcase', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
 
 type NavId = (typeof NAV_ITEMS)[number]['id'];
@@ -286,15 +286,8 @@ export const Navbar: React.FC = () => {
                   />
                 )}
 
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <span
-                    className={`text-[9px] transition-colors duration-200 ${
-                      isActive ? 'text-[#E06D43]' : 'text-white/30'
-                    }`}
-                  >
-                    {item.num}
-                  </span>
-                  <span>{item.label}</span>
+                <span className="relative z-10">
+                  {item.label}
                 </span>
               </motion.a>
             );
@@ -475,7 +468,6 @@ export const Navbar: React.FC = () => {
                       isActive ? 'text-[#E06D43] bg-[#E06D43]/10' : 'hover:text-[#E06D43]'
                     }`}
                   >
-                    <span className="font-mono text-xs mr-2 opacity-50">{item.num}</span>
                     {item.label.toUpperCase()}
                   </a>
                 );
