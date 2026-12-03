@@ -137,19 +137,6 @@ const PROJECTS: Project[] = [
     offset: 'up',
   },
   {
-    id: 'land-vault',
-    title: 'LandVault',
-    plainTitle: 'LandVault Protocol',
-    kind: 'RWA protocol',
-    year: '2025',
-    domain: 'land-vault-v2.vercel.app',
-    url: 'https://land-vault-v2.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan/Land-vault-v2',
-    description: 'Tokenized real estate with automated yield-distribution contracts on EVM networks.',
-    size: 'sm',
-    offset: 'down',
-  },
-  {
     id: 'jayam',
     title: 'Jayam',
     plainTitle: 'Jayam Fashion Institute',
@@ -159,54 +146,20 @@ const PROJECTS: Project[] = [
     url: 'https://jayamwebsite.vercel.app/',
     githubUrl: 'https://github.com/lakshangan/jayam-website-',
     description: 'An editorial site and course catalog for an apparel design institute.',
-    size: 'lg',
+    size: 'sm',
     offset: 'down',
   },
   {
-    id: 'nuna-organic',
-    title: 'Nuna Organic',
-    plainTitle: 'Nuna Organic',
-    kind: 'Brand site',
+    id: 'land-vault',
+    title: 'LandVault',
+    plainTitle: 'LandVault Protocol',
+    kind: 'RWA protocol',
     year: '2025',
-    domain: 'nunaorganic.vercel.app',
-    url: 'https://nunaorganic.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan/nuna-natural-haven',
-    description: 'A brand showcase choreographed with GSAP — kinetic transitions and slow, tactile storytelling.',
-    size: 'sm',
-    offset: 'up',
-  },
-  {
-    id: 'mediocto',
-    title: 'MediOcto',
-    plainTitle: 'MediOcto AI',
-    kind: 'AI product',
-    year: '2024',
-    domain: 'mediocto-lovat.vercel.app',
-    url: 'https://mediocto-lovat.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan',
-    description: 'A mental-wellness companion pairing LLM agent routing with a real-time 3D character.',
+    domain: 'land-vault-v2.vercel.app',
+    url: 'https://land-vault-v2.vercel.app/',
+    githubUrl: 'https://github.com/lakshangan/Land-vault-v2',
+    description: 'Tokenized real estate with automated yield-distribution contracts on EVM networks.',
     size: 'lg',
-    offset: 'up',
-  },
-  {
-    id: 'genproof',
-    title: (
-      <>
-        Gen<HiddenClueWord word="Proof" clueIndex={0} />
-      </>
-    ),
-    plainTitle: 'GenProof AI',
-    kind: 'Provenance engine',
-    year: '2024',
-    domain: 'gen-proof-ai.vercel.app',
-    url: 'https://gen-proof-ai.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan',
-    description: (
-      <>
-        Cryptographic <HiddenClueWord word="proof" clueIndex={0} /> for media — verifies synthetic AI content with the C2PA standard.
-      </>
-    ),
-    size: 'sm',
     offset: 'down',
   },
 ];
@@ -842,15 +795,15 @@ export const FlowAboutStorySection: React.FC = () => {
 
               <div className="h-reveal flex items-end justify-between gap-8">
                 <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/55">
-                  Every card is a live deployment. Click to launch and interact with it.
+                  Every card is live <HiddenClueWord word="proof" clueIndex={0} /> of shipped engineering. Click any card to launch the live page.
                 </p>
                 <a
-                  href="https://github.com/lakshangan"
+                  href="https://github.com/lakshangan?tab=repositories"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group/gh inline-flex shrink-0 items-center gap-2 rounded-full bg-[#ECE8E1] px-4 py-2 text-[13px] font-medium text-[#141312] transition-colors hover:bg-[#E06D43]"
                 >
-                  All on GitHub
+                  All other projects on GitHub
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/gh:-translate-y-0.5 group-hover/gh:translate-x-0.5" />
                 </a>
               </div>
@@ -899,19 +852,64 @@ export const FlowAboutStorySection: React.FC = () => {
                     </span>
                   </div>
                   <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-white/50">{p.description}</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 font-mono text-[11px] text-white/45">
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#E06D43]">
-                      Live site ↗
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4 font-mono text-[11px]">
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8E1] px-4 py-2 font-semibold text-[#141312] transition-all duration-300 hover:bg-[#E06D43] hover:text-white"
+                    >
+                      <span>Visit Live Page</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                     {p.githubUrl && (
-                      <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[#E06D43]">
-                        Source ↗
+                      <a
+                        href={p.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-white/75 transition-colors hover:border-white/35 hover:text-white"
+                      >
+                        <span>GitHub</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     )}
                   </div>
                 </div>
               </DepthCard>
             ))}
+
+            {/* Explore All Other Projects on GitHub Card */}
+            <DepthCard
+              tone="dark"
+              className="flex flex-col justify-between p-7"
+              style={{
+                width: 'clamp(280px, 22vw, 360px)',
+                height: 'min(44vh, 420px)',
+                marginTop: '-2vh',
+              }}
+            >
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">
+                <span className="text-[#E06D43]">+ MORE</span>
+                <span>GITHUB</span>
+              </div>
+              <div className="space-y-3">
+                <h3 className="font-display text-4xl uppercase leading-none text-[#F2EFE9]">
+                  All other projects
+                </h3>
+                <p className="text-[13.5px] leading-relaxed text-white/55">
+                  Explore my full archive of Web3 protocols, AI tools, experiments, and open-source repositories on GitHub.
+                </p>
+              </div>
+              <a
+                href="https://github.com/lakshangan?tab=repositories"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/all inline-flex items-center justify-between rounded-full bg-[#ECE8E1] px-5 py-3 text-xs font-mono font-semibold uppercase tracking-wider text-[#141312] transition-colors hover:bg-[#E06D43] hover:text-white"
+              >
+                <span>View All on GitHub</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/all:-translate-y-0.5 group-hover/all:translate-x-0.5" />
+              </a>
+            </DepthCard>
           </div>
 
           {/* ======================= 03 TECH STACK ======================= */}

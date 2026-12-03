@@ -204,7 +204,16 @@ export const MobilePortfolio: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const filteredProjects = PORTFOLIO_DATA.projects.filter((p) => {
+  const FEATURED_PROJECT_IDS = new Set([
+    'mindspace-ios',
+    'mochi-desktop-pet',
+    'jayam-website',
+    'land-vault',
+  ]);
+
+  const filteredProjects = PORTFOLIO_DATA.projects
+    .filter((p) => FEATURED_PROJECT_IDS.has(p.id))
+    .filter((p) => {
     if (selectedCategory === 'ALL') return true;
     if (selectedCategory === 'WEB3') {
       return (
@@ -738,7 +747,7 @@ export const MobilePortfolio: React.FC = () => {
                         rel="noopener noreferrer"
                         className="flex-1 py-2 px-3 rounded-full bg-white text-black font-semibold text-xs tracking-tight flex items-center justify-center gap-1 hover:bg-white/90 transition-colors shadow-sm"
                       >
-                        <span>Live Demo</span>
+                        <span>Visit Live Page</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </motion.a>
                     )}
@@ -760,6 +769,18 @@ export const MobilePortfolio: React.FC = () => {
             })}
           </AnimatePresence>
         </motion.div>
+
+        <motion.a
+          whileTap={{ scale: 0.97 }}
+          href="https://github.com/lakshangan?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full py-3 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white font-medium text-xs tracking-tight flex items-center justify-center gap-2 transition-colors"
+        >
+          <FaGithub className="w-4 h-4" />
+          <span>View All Other Projects on GitHub</span>
+          <ArrowUpRight className="w-3.5 h-3.5 text-white/70" />
+        </motion.a>
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
