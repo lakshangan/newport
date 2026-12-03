@@ -7,6 +7,7 @@ import { Check, Copy, Mail, ArrowDownRight } from 'lucide-react';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { AsciiGlitchRipple } from '@/components/ui/AsciiGlitchRipple';
 import { ShinyText } from '@/components/ui/ShinyText';
+import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 
 const NAV_ITEMS = [
   { id: 'about', label: 'About' },
@@ -294,14 +295,15 @@ export const Navbar: React.FC = () => {
           })}
         </div>
 
-        {/* Right: Interactive Quick-Connect CTA & Popover */}
+        {/* Right: Resume Download & Interactive Quick-Connect CTA */}
         <motion.div
           ref={connectRef}
           initial={{ opacity: 0, scale: 0.85, x: 12 }}
           animate={entered ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.85, x: 12 }}
           transition={{ ...APPLE_SPRING, delay: 0.28 }}
-          className="hidden md:flex items-center relative"
+          className="hidden md:flex items-center gap-2 relative"
         >
+          <ResumeDownloadButton variant="navbar" />
           <motion.button
             type="button"
             onClick={() => setConnectOpen((prev) => !prev)}

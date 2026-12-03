@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaXTwitter, FaInstagram } from 'react-icons/fa6';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
+import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 
 // Custom Monochromatic Apple-Grade Vector SVGs
 const AppleDisplayIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -378,17 +379,7 @@ export const MobilePortfolio: React.FC = () => {
             >
               Get in Touch
             </motion.a>
-            <motion.a
-              href="/Lakshan_Resume copy.pdf"
-              download="Lakshan_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              whileTap={{ scale: 0.94 }}
-              className="flex-1 py-2.5 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-white font-medium text-xs tracking-tight transition-colors flex items-center justify-center gap-1.5 text-center"
-            >
-              <span>Resume</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-white/70" />
-            </motion.a>
+            <ResumeDownloadButton variant="mobile" />
           </div>
 
           <motion.button

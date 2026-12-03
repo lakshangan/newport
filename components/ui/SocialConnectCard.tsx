@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { ShinyText } from '@/components/ui/ShinyText';
+import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 
 interface SocialItem {
   name: string;
@@ -109,6 +110,9 @@ export const SocialConnectCard: React.FC = () => {
           </a>
         ))}
       </div>
+
+      {/* Animated Resume Download CTA */}
+      <ResumeDownloadButton variant="card" />
     </div>
   );
 };
