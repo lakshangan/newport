@@ -17,9 +17,26 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 
   useEffect(() => {
     // Prevent SkinnedMesh bone animation from being falsely frustum-culled
+    // and replace the built-in desert wallpaper with a clean dark OLED screen
     scene.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
-        obj.frustumCulled = false;
+        const mesh = obj as THREE.Mesh;
+        mesh.frustumCulled = false;
+
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          const std = m as THREE.MeshStandardMaterial;
+          if (std.name === 'C_StarWhite_Screen_Inner' || mesh.name === 'Front_Screen') {
+            std.map = null;
+            std.emissiveMap = null;
+            std.color.set('#09090B');
+            std.emissive.set('#070709');
+            std.roughness = 0.18;
+            std.metalness = 0.05;
+            std.needsUpdate = true;
+          }
+        });
       }
     });
   }, [scene]);
@@ -53,7 +70,7 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 
   return (
     <group ref={group}>
-      <primitive object={scene} scale={18} position={[0, -1.05, 0]} />
+      <primitive object={scene} scale={19.5} position={[0, -1.12, 0]} />
     </group>
   );
 }
