@@ -4,6 +4,7 @@ import React, { type FC, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { useInView } from '@/hooks/useInView';
 
 /* -------------------------------------------------------------------------- */
 /*  Sculpted 3D Extruded Geometries                                           */
@@ -292,12 +293,16 @@ function PerimeterRig() {
 }
 
 export const FloatingAiLogosScene: React.FC = () => {
+  const { ref, inView } = useInView<HTMLDivElement>('250px');
+
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 hidden md:block opacity-90"
     >
       <Canvas
+        frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 8], fov: 45 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}

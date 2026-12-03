@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
   transpilePackages: ['three', '@react-three/fiber', '@react-three/drei', 'gsap', 'lenis'],
   images: {
-    unoptimized: true,
+    formats: ['image/avif', 'image/webp'],
   },
   eslint: {
     ignoreDuringBuilds: true,

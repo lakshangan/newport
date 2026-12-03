@@ -179,19 +179,19 @@ const MochiOrb: React.FC<{
     status === 'error'
       ? PIXEL_EYE_ERROR
       : status === 'success'
-      ? PIXEL_EYE_HAPPY
-      : blinking
-      ? PIXEL_EYE_BLINK
-      : PIXEL_EYE_IDLE;
+        ? PIXEL_EYE_HAPPY
+        : blinking
+          ? PIXEL_EYE_BLINK
+          : PIXEL_EYE_IDLE;
 
   const rightMatrix =
     status === 'error'
       ? PIXEL_EYE_ERROR
       : status === 'success' || wink || status === 'decrypting' || status === 'scrambling'
-      ? PIXEL_EYE_HAPPY
-      : blinking
-      ? PIXEL_EYE_BLINK
-      : PIXEL_EYE_IDLE;
+        ? PIXEL_EYE_HAPPY
+        : blinking
+          ? PIXEL_EYE_BLINK
+          : PIXEL_EYE_IDLE;
 
   const ledColor =
     status === 'error' ? '#FCA5A5' : status === 'success' ? '#6EE7B7' : '#F0F7FF';
@@ -209,8 +209,8 @@ const MochiOrb: React.FC<{
         status === 'error'
           ? { x: [-4, 4, -3, 3, 0] }
           : status === 'success'
-          ? { y: [0, -7, 0] }
-          : { y: [0, -4, 0] }
+            ? { y: [0, -7, 0] }
+            : { y: [0, -4, 0] }
       }
       transition={
         status === 'idle'

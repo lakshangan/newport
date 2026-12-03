@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -10,23 +11,49 @@ import { Navbar } from '@/components/navigation/Navbar';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { TextRevealByWord } from '@/components/ui/text-reveal';
 import ScrollAnimation from '@/components/ui/you-can-scroll';
-import { FlowAboutStorySection } from '@/components/about/FlowAboutStorySection';
-import { AchievementsShowcaseSection } from '@/components/sections/AchievementsShowcaseSection';
-import { ExperienceSection } from '@/components/experience/ExperienceSection';
-import { TechTicker } from '@/components/tech/TechTicker';
-import { DecryptChallengeSection } from '@/components/cipher/DecryptChallengeSection';
-import { ContactSection } from '@/components/contact/ContactSection';
-import { Footer } from '@/components/footer/Footer';
-
 import { Preloader } from '@/components/ui/Preloader';
-import { MobilePortfolio } from '@/components/mobile/MobilePortfolio';
 import { ClickSpark } from '@/components/ui/ClickSpark';
 
+const MobilePortfolio = dynamic(
+  () => import('@/components/mobile/MobilePortfolio').then((m) => m.MobilePortfolio),
+  { ssr: false }
+);
+const FlowAboutStorySection = dynamic(
+  () => import('@/components/about/FlowAboutStorySection').then((m) => m.FlowAboutStorySection)
+);
+const AchievementsShowcaseSection = dynamic(
+  () => import('@/components/sections/AchievementsShowcaseSection').then((m) => m.AchievementsShowcaseSection)
+);
+const ExperienceSection = dynamic(
+  () => import('@/components/experience/ExperienceSection').then((m) => m.ExperienceSection)
+);
+const TechTicker = dynamic(
+  () => import('@/components/tech/TechTicker').then((m) => m.TechTicker)
+);
+const DecryptChallengeSection = dynamic(
+  () => import('@/components/cipher/DecryptChallengeSection').then((m) => m.DecryptChallengeSection)
+);
+const ContactSection = dynamic(
+  () => import('@/components/contact/ContactSection').then((m) => m.ContactSection)
+);
+const Footer = dynamic(
+  () => import('@/components/footer/Footer').then((m) => m.Footer)
+);
+
 export default function Home() {
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobile(mq.matches);
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
+    return () => mq.removeEventListener('change', syncViewport);
+  }, []);
+
   useEffect(() => {
     // Only initialize desktop Lenis smooth scroll and ScrollTrigger if desktop viewport
-    const isMobile = window.innerWidth < 768;
-    if (isMobile) {
+    if (isMobile !== false) {
       return;
     }
 
@@ -117,7 +144,7 @@ export default function Home() {
       delete (window as any).__lenis;
       lenis.destroy();
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <main className="relative min-h-screen bg-[#080808] text-[#E8E5DF] overflow-x-clip">
@@ -125,15 +152,18 @@ export default function Home() {
           1. DEDICATED MINIMAL MOBILE VIEW (Visible strictly on screens < 768px)
           Inspired by pareekshithpalat.vercel.app with our custom theme & brand
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden">
-        <MobilePortfolio />
-      </div>
+      {isMobile === true && (
+        <div>
+          <MobilePortfolio />
+        </div>
+      )}
 
       {/* ──────────────────────────────────────────────────────────────────────────
           2. FULL FEATURED DESKTOP VIEW (Visible strictly on screens >= 768px)
           Preserves 100% of all existing 3D scenes, GSAP animations & layout
       ────────────────────────────────────────────────────────────────────────── */}
-      <div className="hidden md:block">
+      {isMobile === false && (
+        <div>
         <ClickSpark
           sparkColor={['#FFA266', '#E88053', '#FFFFFF', '#C75B32']}
           sparkSize={10}
@@ -183,7 +213,8 @@ export default function Home() {
           {/* Minimal Footer */}
           <Footer />
         </ClickSpark>
-      </div>
+        </div>
+      )}
     </main>
   );
 }

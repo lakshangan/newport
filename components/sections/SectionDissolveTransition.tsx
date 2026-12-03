@@ -7,8 +7,8 @@ export const SectionDissolveTransition: React.FC = () => {
   return (
     <section className="relative w-full overflow-hidden bg-[#080808] border-y border-white/10">
       <ScrollDissolveReveal
-        imageFront="/images/intro1.png"
-        imageBack="/images/number.png"
+        imageFront="/images/intro1.jpg"
+        imageBack="/images/number.jpg"
       >
         {/* Top Tag */}
         <div className="flex items-center space-x-3 pointer-events-auto">

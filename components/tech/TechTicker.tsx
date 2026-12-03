@@ -10,7 +10,7 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
     subtitle: 'HACKATHON PARTNER // DEMO DAY',
   },
   binanceMeetup: {
-    src: '/images/binancemeetup.png',
+    src: '/images/binancemeetup.jpg',
     title: 'Binance Community Meetup',
     subtitle: 'WEB3 ECOSYSTEM // COMMUNITY',
   },
@@ -25,7 +25,7 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
     subtitle: 'COMMUNITY & WORKSHOPS',
   },
   metamaskMeet: {
-    src: '/images/metamaskcommunitymeet.png',
+    src: '/images/metamaskcommunitymeet.jpg',
     title: 'MetaMask Community Meet',
     subtitle: 'CONSENSYS & ETHEREUM // DEV MEET',
   },
@@ -35,7 +35,7 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
     subtitle: 'NATIONAL FINALS // HARDWARE & AI',
   },
   guestLecture: {
-    src: '/guestLecture.png',
+    src: '/guestLecture.jpg',
     title: 'Guest Lecture & Technical Talk',
     subtitle: 'KEYNOTE // ACADEMIC INVITE',
   },
@@ -90,12 +90,12 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
     subtitle: 'VENTURE & DEMO DAY',
   },
   rTalks: {
-    src: '/images/Rtalks.png',
+    src: '/images/Rtalks.jpg',
     title: 'R Talks Keynote Session',
     subtitle: 'COMMUNITY & TECH TALKS',
   },
   buildOnChainNIT: {
-    src: '/images/buildonchainNITkerala.png',
+    src: '/images/buildonchainNITkerala.jpg',
     title: 'Build On-Chain NIT Kerala',
     subtitle: 'WEB3 HACKATHON // NIT',
   },

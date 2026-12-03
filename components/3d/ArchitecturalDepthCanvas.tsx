@@ -3,6 +3,7 @@
 import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useInView } from '@/hooks/useInView';
 
 interface ArchitecturalDepthCanvasProps {
   progressRef: React.MutableRefObject<number>;
@@ -118,12 +119,16 @@ export const ArchitecturalDepthCanvas: React.FC<ArchitecturalDepthCanvasProps> =
   progressRef,
   velocityRef,
 }) => {
+  const { ref, inView } = useInView<HTMLDivElement>('250px');
+
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 opacity-85"
     >
       <Canvas
+        frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 48 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}

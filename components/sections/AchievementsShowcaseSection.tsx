@@ -81,7 +81,7 @@ export const AchievementsShowcaseSection: React.FC = () => {
         {/* Parallax Expanding Background Image */}
         <div className="absolute inset-0 z-0 pointer-events-none origin-center">
           <Image
-            src="/images/number.png"
+            src="/images/number.jpg"
             alt="Milestones Background"
             fill
             priority

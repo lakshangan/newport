@@ -115,7 +115,7 @@ const CURATED_PROOF_PHOTOS = [
     location: 'New Delhi',
   },
   {
-    src: '/images/buildonchainNITkerala.png',
+    src: '/images/buildonchainNITkerala.jpg',
     title: 'Build On-Chain NIT Kerala',
     event: 'Web3 Hackathon Champion',
     tag: 'HACKATHON WIN',
@@ -339,7 +339,7 @@ export const MobilePortfolio: React.FC = () => {
             }}
           >
             <Image
-              src="/images/mobherosection.png"
+              src="/images/mobherosection.jpg"
               alt="Lakshan Ganesan"
               fill
               priority

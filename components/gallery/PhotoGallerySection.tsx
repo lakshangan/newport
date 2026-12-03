@@ -73,7 +73,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: '7',
-    src: '/images/image.png',
+    src: '/images/image.jpg',
     title: 'Uniswap Hook Incubator',
     event: 'Accepted Developer Cohort',
     tag: 'UNISWAP',

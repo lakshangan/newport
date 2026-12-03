@@ -19,7 +19,7 @@ export const ContactSection: React.FC = () => {
       {/* Background Image mass.png spanning full screen */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/mass.png"
+          src="/images/mass.jpg"
           alt="Lakshan Ganesan Drone & Tech Photography"
           fill
           priority

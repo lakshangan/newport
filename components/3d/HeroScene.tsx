@@ -4,6 +4,7 @@ import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Points, PointMaterial } from '@react-three/drei';
 import * as THREE from 'three';
+import { useInView } from '@/hooks/useInView';
 
 // Structured Fibonacci spherical lattice — calibrated spatial depth without random noise
 function ParticleField() {
@@ -78,9 +79,12 @@ function AtmosphericLighting() {
 }
 
 export const HeroScene: React.FC = () => {
+  const { ref, inView } = useInView<HTMLDivElement>('200px');
+
   return (
-    <div className="absolute inset-0 pointer-events-none z-0 opacity-80">
+    <div ref={ref} className="absolute inset-0 pointer-events-none z-0 opacity-80">
       <Canvas
+        frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 56 }}
         gl={{ alpha: true, antialias: true }}
         dpr={[1, 1.5]}

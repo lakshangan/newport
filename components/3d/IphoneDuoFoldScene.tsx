@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { useInView } from '@/hooks/useInView';
 
 interface IphoneDuoModelProps {
   isOpen: boolean;
@@ -76,12 +77,15 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 }
 
 export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) => {
+  const { ref, inView } = useInView<HTMLDivElement>('300px');
+
   return (
-    <div className="w-full h-full">
+    <div ref={ref} className="w-full h-full">
       <Canvas
+        frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.5], fov: 38 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
       >
         <ambientLight intensity={1.1} />
         <hemisphereLight args={['#FFF8F0', '#1A1816', 1.2]} />
