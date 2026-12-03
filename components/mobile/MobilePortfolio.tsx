@@ -141,9 +141,9 @@ const FOCUS_AREAS = [
   {
     id: 'ai',
     title: 'AI & Smart Tools',
-    subtitle: 'Context-aware chat, automation, and RAG pipelines',
-    badge: 'LLMs • Python • LangChain',
-    detail: 'Multi-agent workflows, vector retrieval systems, Gemini & OpenAI integrations, and verifiable C2PA media provenance.',
+    subtitle: 'Claude MCP workflows, research & video automation',
+    badge: 'Claude • MCP • Agents',
+    detail: 'End-to-end Claude + MCP connector workflows for competitor analysis, deep research, AI avatar video generation, and multi-platform social scheduling.',
   },
   {
     id: 'web3',

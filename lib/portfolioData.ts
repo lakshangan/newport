@@ -71,6 +71,26 @@ export const PORTFOLIO_DATA = {
 
   projects: [
     {
+      id: 'mindspace-ios',
+      number: '01',
+      title: 'MINDSPACE (iOS APP)',
+      tagline: 'Calm focus, mind-mapping & intentional daily capture — currently in active development.',
+      description:
+        'An iOS app in active development crafted for distraction-free thinking, spatial mind-mapping, and seamless daily capture.',
+      technologies: ['Swift / iOS', 'Next.js', 'TypeScript', 'AI'],
+      category: 'iOS App & AI',
+      sceneType: 'medtech',
+      problem:
+        'Modern note-taking and productivity apps feel noisy, cluttered, and pull users out of deep thinking.',
+      concept:
+        'Design a calm, tactile iOS workspace that pairs clean spatial organization with lightweight AI synthesis.',
+      solution:
+        'Building Mindspace for iOS alongside a live web companion at mindspace-sigma-one.vercel.app.',
+      myRole: 'Creator & iOS / Full-Stack Developer',
+      githubUrl: 'https://github.com/lakshangan',
+      demoUrl: 'https://mindspace-sigma-one.vercel.app/',
+    },
+    {
       id: 'mochi-desktop-pet',
       number: '01',
       title: 'MOCHI DESKTOP PET',

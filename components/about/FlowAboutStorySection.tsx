@@ -110,6 +110,20 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
+    id: 'mindspace',
+    title: 'Mindspace',
+    plainTitle: 'Mindspace iOS App',
+    kind: 'iOS App · In Dev',
+    year: '2026',
+    domain: 'mindspace-sigma-one.vercel.app',
+    url: 'https://mindspace-sigma-one.vercel.app/',
+    githubUrl: 'https://github.com/lakshangan',
+    description:
+      'An iOS app currently in active development — designed for calm focus, visual mind-mapping, and intentional daily capture.',
+    size: 'lg',
+    offset: 'up',
+  },
+  {
     id: 'mochi',
     title: 'Mochi',
     plainTitle: 'Mochi Desktop Companion',
@@ -207,8 +221,8 @@ const CRAFT = [
   {
     num: '02',
     title: 'AI tools',
-    line: 'Intelligent LLM agents, neural search, and modern AI workflows.',
-    skills: ['Cursor & Copilot', 'Gemini & OpenAI API', 'LangChain & Agents', 'Vector DBs & RAG', 'Claude & Python'],
+    line: 'Claude + MCP automation, competitor research, avatar video & multi-platform workflows.',
+    skills: ['Claude + MCP Connectors', 'Social & Video Automation', 'Gemini & OpenAI API', 'LangChain & Agents', 'Cursor & Vector RAG'],
   },
   {
     num: '03',
@@ -373,6 +387,7 @@ const ACCOLADE_TONES: Tone[] = ['accent', 'dark', 'light', 'dark', 'dark'];
 const CRAFT_TONES: Tone[] = ['dark', 'light', 'dark', 'accent'];
 
 const RAIL_LABELS: Record<string, string> = {
+  mindspace: 'Mindspace',
   mochi: 'Mochi',
   'land-vault': 'LandVault',
   jayam: 'Jayam',
@@ -862,7 +877,7 @@ export const FlowAboutStorySection: React.FC = () => {
                   <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]">
                     <LivePreview url={p.url} title={p.plainTitle} />
                   </div>
-                  <div className="absolute inset-0 bg-[#080808]/20 transition-opacity duration-500 group-hover/card:opacity-0" />
+                  <div className="absolute inset-0 bg-[#080808]/20 transition-opacity duration-500 group-hover/card:opacity-0 pointer-events-none" />
                   <span className="absolute left-3 top-3 rounded-full bg-[#080808]/80 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-sm">
                     {p.domain}
                   </span>
