@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import TechText from '@/components/ui/TechText';
+import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 import { GLYPH_SETS, TransmissionEngine, type GlyphSet } from './TransmissionEngine';
 import './transmission.css';
 
@@ -331,6 +332,7 @@ export default function TransmissionHero() {
 
             {/* Telemetry / Live Status Footer */}
             <div className="tx-bio-footer">
+              <ResumeDownloadButton variant="hero" />
               <div className="tx-bio-status">
                 <span className="tx-bio-pulse-wrap" aria-hidden="true">
                   <span className="tx-bio-pulse-ring" />
