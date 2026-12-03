@@ -69,16 +69,24 @@ export default function Home() {
     gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
 
+    let rafRefresh = 0;
     const refreshScrollMetrics = () => {
       // Avoid calculating metrics while preloader has overflow: hidden locked
       if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
         return;
       }
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-      if ((window as any).__lenis) {
-        (window as any).__lenis.resize();
-      }
+      cancelAnimationFrame(rafRefresh);
+      rafRefresh = requestAnimationFrame(() => {
+        try {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+          if ((window as any).__lenis) {
+            (window as any).__lenis.resize();
+          }
+        } catch {
+          // Ignore transient DOM reconciliation races during dynamic hydration
+        }
+      });
     };
 
     // Staggered refreshes to catch DOM readiness and Preloader completion
@@ -98,6 +106,7 @@ export default function Home() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      cancelAnimationFrame(rafRefresh);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
