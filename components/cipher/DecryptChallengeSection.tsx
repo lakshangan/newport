@@ -545,14 +545,15 @@ With the help of this decoding key and the parameters above, please derive the A
             </div>
 
             {/* Inner Interactive Screen Content (Appears smoothly when iPhone Duo is Unfolded) */}
-            <AnimatePresence>
-              {isPhoneOpen && (
+            <AnimatePresence mode="wait">
+              {isPhoneOpen ? (
                 <motion.div
+                  key="unfolded-console"
                   initial={{ opacity: 0, scale: 0.86, y: 12 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.84, y: 8 }}
                   transition={{ type: 'spring', stiffness: 280, damping: 24, delay: 0.12 }}
-                  className="relative z-20 w-[92%] max-w-[390px] rounded-[28px] bg-[#141416]/90 backdrop-blur-xl border border-white/[0.12] p-5 space-y-4 shadow-[0_30px_80px_rgba(0,0,0,0.85)]"
+                  className="relative z-20 w-[86%] max-w-[355px] rounded-[24px] bg-[#141416]/88 backdrop-blur-xl border border-white/[0.12] p-4 sm:p-5 space-y-3.5 shadow-[0_30px_80px_rgba(0,0,0,0.85)]"
                 >
                   {/* Prompt Copy with Inline Visual Chips */}
                   <p className="font-sans text-[16px] sm:text-[17px] font-medium leading-[1.48] tracking-[-0.01em] text-[#F5F5F7]">
@@ -690,6 +691,21 @@ With the help of this decoding key and the parameters above, please derive the A
                     </button>
                   </div>
                 </motion.div>
+              ) : (
+                <motion.button
+                  key="folded-prompt"
+                  type="button"
+                  onClick={() => setIsPhoneOpen(true)}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative z-20 mt-auto mb-6 inline-flex items-center gap-2 rounded-full bg-[#151413]/90 backdrop-blur-xl border border-white/[0.16] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F2EFE9] shadow-2xl cursor-pointer"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-[#E06D43]" />
+                  <span>Tap to Unfold iPhone Duo</span>
+                </motion.button>
               )}
             </AnimatePresence>
           </div>
