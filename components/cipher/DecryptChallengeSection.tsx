@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  Lock,
   Unlock,
   Copy,
   Check,
   ShieldAlert,
+  ShieldCheck,
   RefreshCw,
   Bot,
   KeyRound,
@@ -431,20 +432,20 @@ With the help of this decoding key and the parameters above, please derive the A
         </span>
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col items-center">
         {/* Section Title */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center space-y-3 mb-8"
+          className="text-center space-y-2.5 mb-3 lg:px-48"
         >
           <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
             <span className="h-1.5 w-1.5 rounded-full bg-[#E06D43]" />
             <span>Cryptographic Bounty · AES-256-GCM</span>
           </span>
-          <h2 className="font-display uppercase leading-[0.9] tracking-[-0.01em] text-[clamp(40px,6vw,68px)] text-[#F2EFE9]">
+          <h2 className="font-display uppercase leading-[0.9] tracking-[-0.01em] text-[clamp(36px,5vw,64px)] text-[#F2EFE9]">
             If you crack this,{' '}
             <span className="font-serif italic normal-case tracking-[-0.03em] text-[#E06D43] font-normal">
               coffee&apos;s on me.
@@ -469,90 +470,133 @@ With the help of this decoding key and the parameters above, please derive the A
         {/* ================================================================= */}
         {/* WIDE STAGE: SYMMETRIC PERIMETER ELEMENTS + 3D IPHONE DUO FOLD     */}
         {/* ================================================================= */}
-        <div className="relative w-full max-w-6xl mx-auto min-h-[560px] sm:min-h-[600px] flex items-center justify-center">
-          {/* LEFT OUTER COLUMN (Evenly balanced vertically around the phone) */}
+        <div className="relative w-full max-w-7xl mx-auto min-h-[480px] sm:min-h-[520px] flex items-center justify-center">
+          {/* LEFT OUTER RAIL (Aligned straight to the iPhone Duo near section border) */}
           <motion.div
-            style={{ x: pointerOffset.x * -12, y: pointerOffset.y * -8 }}
+            style={{ x: pointerOffset.x * -10, y: pointerOffset.y * -6 }}
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-            className="hidden lg:flex flex-col items-center justify-between h-[420px] absolute left-2 xl:left-8 top-1/2 -translate-y-1/2 z-20"
+            className="hidden lg:flex flex-col items-start justify-between h-[430px] absolute left-2 xl:left-4 -top-[98px] z-20"
           >
-            {/* 1. 3D Key & Padlock Tile */}
-            <motion.div
-              whileHover={{ scale: 1.08, rotate: 0 }}
-              className="-rotate-6 translate-x-6 relative h-20 w-20 rounded-[22px] bg-[#080808] border-2 border-[#ECE8E1]/85 shadow-[0_22px_45px_rgba(0,0,0,0.9)] overflow-hidden"
+            {/* 1. Hardware Key-Derivation Token */}
+            <motion.button
+              type="button"
+              onClick={() => {
+                if (!isPhoneOpen) setIsPhoneOpen(true);
+              }}
+              whileHover={{ scale: 1.04, x: 4 }}
+              whileTap={{ scale: 0.96 }}
+              className="flex items-center gap-3 rounded-2xl bg-[#111113]/95 border border-white/[0.1] hover:border-[#E06D43]/40 px-3.5 py-2.5 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-colors cursor-pointer text-left"
             >
-              <Image src="/images/cipher-key.jpg" alt="Vault Key" fill className="object-cover" />
-            </motion.div>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E06D43]/15 border border-[#E06D43]/30 text-[#E06D43]">
+                <KeyRound className="w-4 h-4" />
+              </span>
+              <span className="flex flex-col">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
+                  PBKDF2 · 100K
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/45">
+                  SHA-256 Keygen
+                </span>
+              </span>
+            </motion.button>
 
-            {/* 2. Retro CRT AES Monitor */}
+            {/* 2. Cipher Engine Telemetry Module */}
             <motion.div
-              whileHover={{ scale: 1.08, rotate: 0 }}
-              className="-translate-x-2 rotate-3 rounded-xl bg-[#181716] border-2 border-[#2e2c2a] p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.9)]"
+              whileHover={{ scale: 1.04, x: 4 }}
+              className="flex items-center gap-3 rounded-2xl bg-[#111113]/95 border border-white/[0.1] px-3.5 py-2.5 backdrop-blur-md shadow-[0_18px_40px_rgba(0,0,0,0.85)]"
             >
-              <div className="rounded-lg bg-gradient-to-r from-[#2563EB] via-[#10B981] to-[#E06D43] px-4 py-2">
-                <span className="font-mono text-xs font-extrabold tracking-widest text-white">AES</span>
+              <div className="flex items-end gap-1 h-4" aria-hidden="true">
+                <span className="w-1 h-2 rounded-full bg-white/30" />
+                <span className="w-1 h-3 rounded-full bg-white/55" />
+                <span className="w-1 h-4 rounded-full bg-[#E06D43]" />
+                <span className="w-1 h-2.5 rounded-full bg-[#ECE8E1]" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-mono text-[10.5px] font-extrabold tracking-[0.16em] text-[#ECE8E1]">
+                  AES-256
+                </span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#E06D43]">
+                  GCM Auth
+                </span>
               </div>
             </motion.div>
 
-            {/* 3. Hazard-Striped 3 Clues Pill */}
+            {/* 3. Interactive 3-Clue Toggle Pill */}
             <motion.button
               type="button"
               onClick={() => setShowHint((prev) => !prev)}
-              whileHover={{ scale: 1.06, rotate: 0 }}
+              whileHover={{ scale: 1.04, x: 4 }}
               whileTap={{ scale: 0.95 }}
-              className="translate-x-4 -rotate-3 relative overflow-hidden rounded-full px-5 py-2.5 shadow-[0_18px_36px_rgba(0,0,0,0.85)] border border-black/20 cursor-pointer"
-              style={{
-                background:
-                  'repeating-linear-gradient(-45deg, #FACC15, #FACC15 10px, #141312 10px, #141312 16px)',
-              }}
+              className="flex items-center gap-2.5 rounded-full bg-[#111113]/95 hover:bg-[#191817] border border-white/[0.12] hover:border-[#E06D43]/45 px-4 py-2 backdrop-blur-md shadow-[0_18px_36px_rgba(0,0,0,0.85)] transition-colors cursor-pointer"
             >
-              <span className="relative z-10 inline-block rounded-full bg-[#FACC15] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#141312]">
-                3 Clues Hidden
+              <span className="flex items-center gap-1" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E06D43]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E06D43]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E06D43]" />
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
+                {showHint ? 'Hide Clues' : '3 Clues Hidden'}
               </span>
             </motion.button>
           </motion.div>
 
-          {/* RIGHT OUTER COLUMN (Evenly balanced vertically around the phone) */}
+          {/* RIGHT OUTER RAIL (Aligned straight to the iPhone Duo near section border) */}
           <motion.div
-            style={{ x: pointerOffset.x * 12, y: pointerOffset.y * 8 }}
+            style={{ x: pointerOffset.x * 10, y: pointerOffset.y * 6 }}
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-            className="hidden lg:flex flex-col items-center justify-between h-[420px] absolute right-2 xl:right-8 top-1/2 -translate-y-1/2 z-20"
+            className="hidden lg:flex flex-col items-end justify-between h-[430px] absolute right-2 xl:right-4 -top-[98px] z-20"
           >
-            {/* 1. Green PBKDF2 Pill + 3D Coffee Cup */}
-            <motion.div whileHover={{ scale: 1.07, rotate: 0 }} className="flex flex-col items-center gap-2 rotate-6 -translate-x-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] text-[#052E16] px-3.5 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider shadow-lg -rotate-6">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#052E16]" />
-                100K PBKDF2
+            {/* 1. Espresso Bounty Card */}
+            <motion.div
+              whileHover={{ scale: 1.04, x: -4 }}
+              className="flex items-center gap-3 rounded-2xl bg-[#111113]/95 border border-white/[0.1] px-3.5 py-2.5 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E06D43]/15 border border-[#E06D43]/30">
+                <AnimatedCoffeeCup className="w-6 h-6" />
               </span>
-              <div className="relative h-20 w-20 rounded-full bg-[#080808] border-[3px] border-[#ECE8E1] shadow-[0_22px_45px_rgba(0,0,0,0.9)] overflow-hidden">
-                <Image src="/images/cipher-coffee.jpg" alt="Coffee Bounty" fill className="object-cover" />
+              <div className="flex flex-col">
+                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#E06D43]">
+                  Bounty · 01
+                </span>
+                <span className="font-mono text-[10.5px] font-bold tracking-[0.06em] text-[#F2EFE9]">
+                  Coffee&apos;s On Me
+                </span>
               </div>
             </motion.div>
 
             {/* 2. Interactive Pixel-LED Mochi Orb */}
-            <div className="translate-x-2">
+            <div>
               <MochiOrb status={status} isTyping={isTyping} pointerOffset={pointerOffset} />
             </div>
 
-            {/* 3. Terracotta Status Pill */}
+            {/* 3. Dynamic Vault Lock Status Pill */}
             <motion.div
-              whileHover={{ scale: 1.08, rotate: 0 }}
-              className="-translate-x-4 -rotate-3 rounded-2xl bg-[#E06D43] text-[#140B07] px-4 py-2 shadow-[0_18px_36px_rgba(0,0,0,0.85)] font-mono text-[10px] font-extrabold uppercase tracking-wider"
+              whileHover={{ scale: 1.04, x: -4 }}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 backdrop-blur-md shadow-[0_18px_36px_rgba(0,0,0,0.85)] border font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors ${
+                status === 'success'
+                  ? 'bg-emerald-950/80 border-emerald-400/40 text-emerald-300'
+                  : 'bg-[#111113]/95 border-white/[0.12] text-[#ECE8E1]'
+              }`}
             >
-              {status === 'success' ? 'Unlocked ✓' : '256-Bit GCM'}
+              {status === 'success' ? (
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-[#E06D43]" />
+              )}
+              <span>{status === 'success' ? 'Decrypted ✓' : 'Vault Locked'}</span>
             </motion.div>
           </motion.div>
 
           {/* ================================================================= */}
           {/* CENTER: 3D APPLE IPHONE DUO FOLD + INNER OLED SCREEN CONSOLE      */}
           {/* ================================================================= */}
-          <div className="relative w-full max-w-[660px] h-[560px] sm:h-[600px] flex items-center justify-center">
+          <div className="relative w-full max-w-[660px] h-[480px] sm:h-[520px] flex items-center justify-center">
             {/* Real 3D Animated iPhone Duo Fold GLB */}
             <div
               onClick={() => {
@@ -577,7 +621,7 @@ With the help of this decoding key and the parameters above, please derive the A
                   {/* Prompt Copy with Inline Visual Chips */}
                   <p className="font-sans text-[16px] sm:text-[17px] font-medium leading-[1.48] tracking-[-0.01em] text-[#F5F5F7]">
                     I locked a secret note behind{' '}
-                    <span className="inline-flex items-center gap-1 align-middle rounded-lg bg-[#2C2C2E] border border-white/10 px-2 py-0.5 text-[10.5px] font-mono font-bold text-[#60A5FA]">
+                    <span className="inline-flex items-center gap-1 align-middle rounded-lg bg-white/[0.08] border border-white/10 px-2 py-0.5 text-[10.5px] font-mono font-bold text-[#ECE8E1]">
                       <KeyRound className="w-3 h-3" />
                       AES-256
                     </span>
@@ -643,7 +687,7 @@ With the help of this decoding key and the parameters above, please derive the A
                       transition={{ duration: 0.35 }}
                       className="space-y-2"
                     >
-                      <div className="flex items-center gap-2 rounded-2xl bg-[#0B0B0C] border border-white/[0.1] focus-within:border-[#3B82F6] p-1.5 transition-colors">
+                      <div className="flex items-center gap-2 rounded-2xl bg-[#0B0B0C] border border-white/[0.1] focus-within:border-[#E06D43]/70 p-1.5 transition-colors">
                         <input
                           ref={inputRef}
                           type="text"
@@ -666,7 +710,7 @@ With the help of this decoding key and the parameters above, please derive the A
                           disabled={!keyInput.trim() || status === 'decrypting' || status === 'scrambling'}
                           whileTap={{ scale: 0.9 }}
                           aria-label="Attempt decryption"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D84FF] hover:bg-[#3B95FF] disabled:opacity-35 disabled:cursor-not-allowed text-white shadow-[0_6px_18px_rgba(29,132,255,0.45)] transition-colors cursor-pointer"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E06D43] hover:bg-[#eb7d54] disabled:opacity-35 disabled:cursor-not-allowed text-[#080808] shadow-[0_6px_18px_rgba(224,109,67,0.35)] transition-colors cursor-pointer"
                         >
                           {status === 'decrypting' || status === 'scrambling' ? (
                             <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -703,7 +747,7 @@ With the help of this decoding key and the parameters above, please derive the A
                     <button
                       type="button"
                       onClick={() => inputRef.current?.focus()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#A3E635] hover:bg-[#bef264] text-[#0A1405] px-3.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8E1] hover:bg-[#E06D43] text-[#080808] px-3.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
                     >
                       <KeyRound className="w-3 h-3" />
                       <span>Enter Key</span>

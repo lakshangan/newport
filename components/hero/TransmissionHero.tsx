@@ -318,30 +318,22 @@ export default function TransmissionHero() {
 
             {/* Header: Section Eyebrow */}
             <div className="tx-bio-header">
-              <span className="tx-bio-tag">// ABOUT</span>
+              <span className="tx-bio-tag">ABOUT</span>
               <span className="tx-bio-dot" aria-hidden="true" />
             </div>
 
-            {/* Impactful Architectural Bio Copy */}
+            {/* Bio Copy */}
             <p className="tx-bio-text">
-              Engineering scalable web applications, intelligent AI systems, and blockchain protocols at the edge of code and craft.
+              I build full-stack web apps, AI tools, and Web3 products—focused on fast interfaces, clean architecture, and things people actually enjoy using.
             </p>
 
             {/* Hairline Technical Divider */}
             <div className="tx-bio-divider" aria-hidden="true" />
 
-            {/* Telemetry / Live Status Footer */}
+            {/* Footer: Resume CTA + Location/Year */}
             <div className="tx-bio-footer">
               <ResumeDownloadButton variant="hero" />
-              <div className="tx-bio-status">
-                <span className="tx-bio-pulse-wrap" aria-hidden="true">
-                  <span className="tx-bio-pulse-ring" />
-                  <span className="tx-bio-pulse-core" />
-                </span>
-                <span className="tx-bio-status-label">AVAILABLE FOR SELECT ROLES</span>
-                <span className="tx-bio-status-sep">•</span>
-                <span className="tx-bio-year">2026</span>
-              </div>
+
             </div>
           </div>
 

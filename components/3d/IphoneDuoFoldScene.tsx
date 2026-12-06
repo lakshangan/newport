@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
+import { useAnimations, useGLTF, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useInView } from '@/hooks/useInView';
 
@@ -35,6 +35,14 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
             std.emissive.set('#070709');
             std.roughness = 0.18;
             std.metalness = 0.05;
+            std.envMapIntensity = 0.4;
+            std.needsUpdate = true;
+          } else if (std.isMeshStandardMaterial) {
+            // Enhance metallic & glass frame reflections so edges read like brushed titanium
+            std.envMapIntensity = 1.65;
+            if (std.metalness > 0.4 && std.roughness > 0.35) {
+              std.roughness = 0.28;
+            }
             std.needsUpdate = true;
           }
         });
@@ -71,7 +79,7 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 
   return (
     <group ref={group}>
-      <primitive object={scene} scale={19.5} position={[0, -1.12, 0]} />
+      <primitive object={scene} scale={19.5} position={[0, -1.02, 0]} />
     </group>
   );
 }
@@ -84,15 +92,56 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) =>
       <Canvas
         frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.5], fov: 38 }}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-        dpr={[1, 1.5]}
+        gl={{
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.15,
+        }}
+        dpr={[1, 2]}
       >
-        <ambientLight intensity={1.1} />
-        <hemisphereLight args={['#FFF8F0', '#1A1816', 1.2]} />
-        <directionalLight position={[4, 6, 5]} intensity={2.4} color="#FFF8F0" />
-        <directionalLight position={[-5, 2, 4]} intensity={1.4} color="#E06D43" />
-        <directionalLight position={[0, -4, 3]} intensity={0.9} color="#F2EFE9" />
-        <pointLight position={[0, 1.5, 4]} intensity={1.5} color="#FFFFFF" />
+        {/* Local procedural studio environment (no external HDR fetch) for smooth titanium frame highlights */}
+        <Environment resolution={256} frames={1}>
+          <Lightformer
+            form="rect"
+            intensity={2.6}
+            color="#FFF8F0"
+            position={[0, 5, 2]}
+            rotation={[Math.PI / 2.2, 0, 0]}
+            scale={[12, 4, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={2.4}
+            color="#FFE0CC"
+            position={[-6, 1, 3]}
+            rotation={[0, Math.PI / 2.4, 0]}
+            scale={[3, 10, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={2.4}
+            color="#E8EFFA"
+            position={[6, 0.5, 3]}
+            rotation={[0, -Math.PI / 2.4, 0]}
+            scale={[3, 10, 1]}
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.3}
+            color="#F2EFE9"
+            position={[0, -4.5, 4]}
+            rotation={[-Math.PI / 2.5, 0, 0]}
+            scale={[10, 3, 1]}
+          />
+        </Environment>
+
+        <ambientLight intensity={0.45} />
+        <hemisphereLight args={['#FFF8F0', '#181615', 0.85]} />
+        <directionalLight position={[4, 6, 5]} intensity={1.8} color="#FFF8F0" />
+        <directionalLight position={[-5, 2, 4]} intensity={1.1} color="#FFD8C2" />
+        <directionalLight position={[0, -4, 3]} intensity={0.7} color="#F2EFE9" />
 
         <Suspense fallback={null}>
           <IphoneDuoModel isOpen={isOpen} />
