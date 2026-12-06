@@ -79,7 +79,7 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 
   return (
     <group ref={group}>
-      <primitive object={scene} scale={19.5} position={[0, -1.02, 0]} />
+      <primitive object={scene} scale={21} position={[0, -1.08, 0]} />
     </group>
   );
 }
@@ -91,7 +91,7 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) =>
     <div ref={ref} className="w-full h-full">
       <Canvas
         frameloop={inView ? 'always' : 'never'}
-        camera={{ position: [0, 0, 4.5], fov: 38 }}
+        camera={{ position: [0, 0, 4.6], fov: 38 }}
         gl={{
           alpha: true,
           antialias: true,
