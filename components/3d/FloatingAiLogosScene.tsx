@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useInView } from '@/hooks/useInView';
+import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
 
 /* -------------------------------------------------------------------------- */
 /*  Sculpted 3D Extruded Geometries                                           */
@@ -294,6 +295,7 @@ function PerimeterRig() {
 
 export const FloatingAiLogosScene: React.FC = () => {
   const { ref, inView } = useInView<HTMLDivElement>('250px');
+  const mountCanvas = useDeferredCanvas(0);
 
   return (
     <div
@@ -301,7 +303,7 @@ export const FloatingAiLogosScene: React.FC = () => {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 hidden md:block opacity-90"
     >
-      <Canvas
+      {mountCanvas && <Canvas
         frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 8], fov: 45 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
@@ -312,7 +314,7 @@ export const FloatingAiLogosScene: React.FC = () => {
         <directionalLight position={[-5, -3, 3]} intensity={1.2} color="#E06D43" />
         <pointLight position={[0, 4, 2]} intensity={0.9} color="#93C5FD" />
         <PerimeterRig />
-      </Canvas>
+      </Canvas>}
     </div>
   );
 };

@@ -292,7 +292,8 @@
     0 24px 50px rgba(0, 0, 0, 0.7),
     0 1px 0 rgba(255, 255, 255, 0.1) inset,
     0 0 20px rgba(232, 128, 83, 0.08);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  /* transform and opacity belong to GSAP; transitioning them here makes the intro lag */
+  transition: border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 

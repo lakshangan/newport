@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
   Mail,
@@ -15,6 +15,8 @@ import {
 import { FaGithub, FaLinkedin, FaXTwitter, FaInstagram } from 'react-icons/fa6';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
+import { MobilePortrait } from './MobilePortrait';
+import { CountUp, FlipName, ScrollRail, cardReveal, gridReveal } from './mobileMotion';
 
 // Custom Monochromatic Apple-Grade Vector SVGs
 const AppleDisplayIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -176,6 +178,8 @@ export const MobilePortfolio: React.FC = () => {
   const [expandedFocus, setExpandedFocus] = useState<string | null>(null);
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
 
+  const [arrived, setArrived] = useState(false); // the portrait has assembled enough for text
+
   const { scrollY } = useScroll();
   const heroImgY = useTransform(scrollY, [0, 500], [0, 48]);
   const heroImgScale = useTransform(scrollY, [0, 500], [1, 1.06]);
@@ -253,6 +257,12 @@ export const MobilePortfolio: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const heroRise = (delay: number) => ({
+    initial: { opacity: 0, y: 26 },
+    animate: arrived ? { opacity: 1, y: 0 } : undefined,
+    transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as const },
+  });
+
   const handleJumpTo = (e: React.MouseEvent<HTMLAnchorElement>, id: MobNavId) => {
     e.preventDefault();
     setActiveNav(id);
@@ -263,6 +273,7 @@ export const MobilePortfolio: React.FC = () => {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#050507] text-[#f5f5f7] overflow-x-hidden font-sans selection:bg-white/20 selection:text-white pb-16">
       {/* ──────────────────────────────────────────────────────────────────────────
           1. FLOATING APPLE DYNAMIC PILL HEADER (With Bouncy Entrance & Active Pill)
@@ -270,13 +281,14 @@ export const MobilePortfolio: React.FC = () => {
       <header className="fixed top-3 inset-x-3 max-w-md mx-auto z-50">
         <motion.nav
           initial={{ y: -28, opacity: 0, scale: 0.92 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
+          animate={arrived ? { y: 0, opacity: 1, scale: 1 } : undefined}
           transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-          className="h-12 px-3 rounded-full bg-black/75 backdrop-blur-2xl border border-white/[0.12] flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          className="h-12 px-3 rounded-full bg-black/80 backdrop-blur-lg border border-white/[0.12] flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           {/* Identity Wordmark */}
           <motion.a
             href="#"
+            data-mob-nav-logo
             onClick={(e) => {
               e.preventDefault();
               scrollToTop();
@@ -348,38 +360,31 @@ export const MobilePortfolio: React.FC = () => {
               WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, transparent 98%)',
             }}
           >
-            <Image
-              src="/images/mobherosection.jpg"
-              alt="Lakshan Ganesan"
-              fill
-              priority
-              className="object-cover object-[50%_12%] filter contrast-[1.04] brightness-100"
-            />
+            <MobilePortrait scrollY={scrollY} onArrive={() => setArrived(true)} />
           </div>
           <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent" />
         </motion.div>
 
         {/* Hero Content with Staggered Spring Entrance */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        <div
           className="relative z-10 w-full max-w-md mx-auto flex flex-col items-center text-center space-y-4"
         >
           <div className="space-y-1">
-            <h1 className="text-[11.5vw] xs:text-5xl font-extrabold tracking-tight text-white leading-[1.05]">
-              Lakshan Ganesan
-            </h1>
-            <p className="text-sm font-medium text-white/70 tracking-tight">
+            <FlipName
+              text="Lakshan Ganesan"
+              play={arrived}
+              className="text-[11.5vw] xs:text-5xl font-extrabold tracking-tight text-white leading-[1.05]"
+            />
+            <motion.p {...heroRise(0.35)} className="text-sm font-medium text-white/70 tracking-tight">
               Full-Stack Developer <span className="text-white/30">•</span> Web3 &amp; AI Builder
-            </p>
+            </motion.p>
           </div>
 
-          <p className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto font-normal">
+          <motion.p {...heroRise(0.45)} className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto font-normal">
             I build fast web apps, smart contracts, and AI tools with a focus on clean design and smooth user experience.
-          </p>
+          </motion.p>
 
-          <div className="flex items-center justify-center gap-2.5 pt-1 w-full max-w-xs">
+          <motion.div {...heroRise(0.55)} className="flex items-center justify-center gap-2.5 pt-1 w-full max-w-xs">
             <motion.a
               href="#contact"
               onClick={(e) => handleJumpTo(e, 'contact')}
@@ -389,8 +394,9 @@ export const MobilePortfolio: React.FC = () => {
               Get in Touch
             </motion.a>
             <ResumeDownloadButton variant="mobile" />
-          </div>
+          </motion.div>
 
+          <motion.div {...heroRise(0.65)}>
           <motion.button
             type="button"
             onClick={handleCopyDesktopLink}
@@ -401,7 +407,8 @@ export const MobilePortfolio: React.FC = () => {
             <span>{linkCopied ? 'Desktop Link Copied ✓' : 'See the alternate design on desktop'}</span>
             <ArrowUpRight className="w-3 h-3 text-white/40" />
           </motion.button>
-        </motion.div>
+          </motion.div>
+        </div>
       </section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
@@ -433,7 +440,10 @@ export const MobilePortfolio: React.FC = () => {
         </div>
 
         {/* Interactive Tap-to-Expand Focus Areas */}
-        <div className="rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <motion.div
+          {...cardReveal()}
+          className="rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+        >
           {FOCUS_AREAS.map((area) => {
             const isOpen = expandedFocus === area.id;
             return (
@@ -479,7 +489,7 @@ export const MobilePortfolio: React.FC = () => {
               </div>
             );
           })}
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
@@ -500,6 +510,7 @@ export const MobilePortfolio: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-2.5">
           <motion.div
+            {...gridReveal(0)}
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
@@ -522,6 +533,7 @@ export const MobilePortfolio: React.FC = () => {
           </motion.div>
 
           <motion.div
+            {...gridReveal(1)}
             whileTap={{ scale: 0.95 }}
             transition={SPRING_SNAPPY}
             onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[2])}
@@ -546,6 +558,7 @@ export const MobilePortfolio: React.FC = () => {
           </motion.div>
 
           <motion.div
+            {...gridReveal(2)}
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
@@ -554,13 +567,14 @@ export const MobilePortfolio: React.FC = () => {
               <HackathonTrophyIcon className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-white tracking-tight font-mono">25+</div>
+              <div className="text-2xl font-extrabold text-white tracking-tight font-mono"><CountUp to={25} suffix="+" /></div>
               <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">Hackathons Competed</div>
-              <p className="text-[10px] text-white/40 mt-1">20+ Top Tier Finalist Finishes</p>
+              <p className="text-[10px] text-white/40 mt-1"><CountUp to={20} suffix="+" /> Top Tier Finalist Finishes</p>
             </div>
           </motion.div>
 
           <motion.div
+            {...gridReveal(3)}
             whileTap={{ scale: 0.95 }}
             transition={SPRING_SNAPPY}
             onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[0])}
@@ -580,6 +594,7 @@ export const MobilePortfolio: React.FC = () => {
           </motion.div>
 
           <motion.div
+            {...gridReveal(4)}
             whileTap={{ scale: 0.95 }}
             transition={SPRING_SNAPPY}
             onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[1])}
@@ -599,6 +614,7 @@ export const MobilePortfolio: React.FC = () => {
           </motion.div>
 
           <motion.div
+            {...gridReveal(5)}
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
@@ -677,8 +693,7 @@ export const MobilePortfolio: React.FC = () => {
                 <motion.div
                   layout
                   key={project.id || idx}
-                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  {...cardReveal()}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                   className="rounded-3xl bg-white/[0.03] border border-white/[0.08] p-5 space-y-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] hover:border-white/[0.18] transition-colors"
@@ -803,10 +818,8 @@ export const MobilePortfolio: React.FC = () => {
           {CURATED_PROOF_PHOTOS.map((item, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              {...gridReveal(idx)}
+              transition={SPRING_SNAPPY}
               whileTap={{ scale: 0.96 }}
               onClick={() => setActivePhoto(item)}
               className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-950 border border-white/[0.08] hover:border-white/25 cursor-pointer shadow-md"
@@ -896,16 +909,17 @@ export const MobilePortfolio: React.FC = () => {
           <p className="text-lg font-bold text-white tracking-tight mt-0.5">Experience &amp; Roles</p>
         </div>
 
-        <div className="rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="relative rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+          <ScrollRail />
           {PORTFOLIO_DATA.experience.map((exp, idx) => {
             const isCampusAmbassador = exp.company.toLowerCase().includes('mygov');
             return (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                initial={{ opacity: 0, x: 28 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '0px 0px -12% 0px' }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 className="p-4 space-y-2 hover:bg-white/[0.02] transition-colors"
               >
                 <div className="flex items-center justify-between">
@@ -964,7 +978,7 @@ export const MobilePortfolio: React.FC = () => {
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         className="px-4 py-8 max-w-md mx-auto scroll-mt-16"
       >
-        <div className="rounded-3xl bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/[0.1] p-6 space-y-5 shadow-xl text-center">
+        <motion.div {...cardReveal()} className="rounded-3xl bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/[0.1] p-6 space-y-5 shadow-xl text-center">
           <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center mx-auto text-white">
             <Mail className="w-5 h-5" />
           </div>
@@ -1030,7 +1044,7 @@ export const MobilePortfolio: React.FC = () => {
               </motion.a>
             ))}
           </div>
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
@@ -1052,6 +1066,7 @@ export const MobilePortfolio: React.FC = () => {
         <p className="text-[10px] font-mono text-white/30">Crafted with Next.js &amp; TypeScript</p>
       </footer>
     </div>
+    </MotionConfig>
   );
 };
 

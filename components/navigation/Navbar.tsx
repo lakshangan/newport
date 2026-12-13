@@ -125,7 +125,7 @@ export const Navbar: React.FC = () => {
     }
 
     window.addEventListener('portfolio-loaded', triggerEnter);
-    const fallback = setTimeout(triggerEnter, 2400);
+    const fallback = setTimeout(triggerEnter, 8000);
     return () => {
       window.removeEventListener('portfolio-loaded', triggerEnter);
       clearTimeout(fallback);

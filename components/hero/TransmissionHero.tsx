@@ -7,12 +7,16 @@ import Lenis from 'lenis';
 import TechText from '@/components/ui/TechText';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 import { GLYPH_SETS, TransmissionEngine, type GlyphSet } from './TransmissionEngine';
+import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
 import './transmission.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace';
 const SETS = Object.keys(GLYPH_SETS) as GlyphSet[];
+
+/** Seconds for the portrait to fly in and assemble. Starts as the preloader's aperture opens. */
+const INTRO_DURATION = 2.9;
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -40,6 +44,7 @@ export default function TransmissionHero() {
   const lenisRef = useRef<Lenis | null>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
   const progressRef = useRef(0);
+  const introRef = useRef(0);
   const reduced = usePrefersReducedMotion();
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -65,14 +70,16 @@ export default function TransmissionHero() {
     Promise.race([fontCheck, new Promise((r) => setTimeout(r, 2000))]).then(() => {
       if (disposed) return;
       try {
-        engine = new TransmissionEngine(canvas, { font: MONO });
+        engine = new TransmissionEngine(canvas, { font: MONO, onPortrait: () => !disposed && setHeroReady(true) });
       } catch (err) {
         console.warn('[transmission] WebGL unavailable', err);
         setStatus('failed');
+        setHeroReady(true); // nothing to wait for; don't hold the preloader
         return;
       }
       engineRef.current = engine;
       engine.resize(stage.clientWidth, stage.clientHeight);
+      engine.setIntro(introRef.current);
       ro = new ResizeObserver(() => engine?.resize(stage.clientWidth, stage.clientHeight));
       ro.observe(stage);
       io = new IntersectionObserver(([e]) => {
@@ -93,6 +100,7 @@ export default function TransmissionHero() {
 
     return () => {
       disposed = true;
+      setHeroReady(false);
       ro?.disconnect();
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVis);
@@ -195,18 +203,37 @@ export default function TransmissionHero() {
   useLayoutEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    let offReveal = () => {};
+    const setIntro = (v: number) => {
+      introRef.current = v;
+      engineRef.current?.setIntro(v);
+    };
+    setIntro(reduced ? 1 : 0);
+
     const ctx = gsap.context(() => {
+      let intro: gsap.core.Timeline | null = null;
       if (!reduced) {
-        gsap
-          .timeline({ defaults: { ease: 'expo.out' }, delay: 0.3 })
-          .from('.tx-name-panel-left', { opacity: 0, y: 30, duration: 1.2 }, 0.2)
-          .from('.tx-bio-panel', { opacity: 0, y: 30, duration: 1.2 }, 0.35)
-          .from('.tx-dock button, .tx-hint__in', { opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5);
+        const fly = { p: 0 };
+        // Panels swing out of the same depth the portrait arrives from
+        const panel = { opacity: 0, z: -420, y: 40, transformPerspective: 900, duration: 1.3 };
+        intro = gsap
+          .timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => setHeroSettled(true) })
+          .to(fly, { p: 1, duration: INTRO_DURATION, ease: 'none', onUpdate: () => setIntro(fly.p) }, 0)
+          .call(() => engineRef.current?.landingPulse(), undefined, INTRO_DURATION * 0.8)
+          .from('.tx-name-panel-left', { ...panel, rotationY: 38 }, INTRO_DURATION * 0.68)
+          .from('.tx-bio-panel', { ...panel, rotationY: -38 }, INTRO_DURATION * 0.73)
+          .from('.tx-dock, .tx-hint', { opacity: 0, duration: 0.8 }, INTRO_DURATION * 0.8)
+          .from('.tx-dock button', { opacity: 0, duration: 1.2, stagger: 0.08 }, INTRO_DURATION * 0.8);
+        offReveal = onHeroReveal(() => intro?.play());
+      } else {
+        offReveal = onHeroReveal(() => setHeroSettled(true));
       }
 
       const story = { p: 0 };
       const apply = (p: number) => {
         progressRef.current = p;
+        // Scrolling on before the intro lands: finish it so the two never fight over the panels
+        if (p > 0.04 && intro && intro.progress() < 1) intro.progress(1);
         const mobile = window.innerWidth < 700;
         const res = smooth(0, 0.34, p);
         engineRef.current?.setState({
@@ -219,9 +246,14 @@ export default function TransmissionHero() {
 
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
       tl.to(story, { p: 1, duration: 1, onUpdate: () => apply(story.p) }, 0)
-        .to('.tx-hint', { opacity: 0, duration: 0.05 }, 0)
-        .to('.tx-name-panel-left, .tx-bio-panel', { opacity: 0, y: -24, duration: 0.22, stagger: 0.04 }, 0.2)
-        .to('.tx-dock', { opacity: 0, duration: 0.08 }, 0.8)
+        .fromTo('.tx-hint', { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 0.005)
+        .fromTo(
+          '.tx-name-panel-left, .tx-bio-panel',
+          { opacity: 1, y: 0 },
+          { opacity: 0, y: -24, duration: 0.22, stagger: 0.04, immediateRender: false },
+          0.2,
+        )
+        .fromTo('.tx-dock', { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, 0.8)
         .fromTo(
           '.tx-final',
           { opacity: 0, y: 30, pointerEvents: 'none' },
@@ -247,6 +279,7 @@ export default function TransmissionHero() {
     }, stageRef);
 
     return () => {
+      offReveal();
       stRef.current = null;
       ctx.revert();
     };

@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useInView } from '@/hooks/useInView';
+import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
 
 interface IphoneDuoModelProps {
   isOpen: boolean;
@@ -86,10 +87,11 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
 
 export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) => {
   const { ref, inView } = useInView<HTMLDivElement>('300px');
+  const mountCanvas = useDeferredCanvas(2);
 
   return (
     <div ref={ref} className="w-full h-full">
-      <Canvas
+      {mountCanvas && <Canvas
         frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.6], fov: 38 }}
         gl={{
@@ -146,7 +148,7 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) =>
         <Suspense fallback={null}>
           <IphoneDuoModel isOpen={isOpen} />
         </Suspense>
-      </Canvas>
+      </Canvas>}
     </div>
   );
 };

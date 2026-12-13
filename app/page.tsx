@@ -2,21 +2,28 @@
 
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { getImageProps } from 'next/image';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { DeveloperDecorations } from '@/components/ui/DeveloperDecorations';
 import { CustomCursor } from '@/components/ui/CustomCursor';
 import { Navbar } from '@/components/navigation/Navbar';
-import { HeroSection } from '@/components/hero/HeroSection';
 import { TextRevealByWord } from '@/components/ui/text-reveal';
 import ScrollAnimation from '@/components/ui/you-can-scroll';
 import { Preloader } from '@/components/ui/Preloader';
+import { onHeroSettled } from '@/lib/heroReveal';
+import { DESKTOP_PORTRAIT_SRC, MOBILE_PORTRAIT } from '@/lib/heroImages';
 import { ClickSpark } from '@/components/ui/ClickSpark';
 
 const MobilePortfolio = dynamic(
   () => import('@/components/mobile/MobilePortfolio').then((m) => m.MobilePortfolio),
   { ssr: false }
+);
+// Loaded on demand so phones never download three.js. The placeholder keeps the hero's height.
+const HeroSection = dynamic(
+  () => import('@/components/hero/HeroSection').then((m) => m.HeroSection),
+  { ssr: false, loading: () => <div className="h-[240vh] bg-[#080808]" /> }
 );
 const FlowAboutStorySection = dynamic(
   () => import('@/components/about/FlowAboutStorySection').then((m) => m.FlowAboutStorySection)
@@ -39,6 +46,8 @@ const ContactSection = dynamic(
 const Footer = dynamic(
   () => import('@/components/footer/Footer').then((m) => m.Footer)
 );
+
+const mobilePortrait = getImageProps(MOBILE_PORTRAIT).props;
 
 export default function Home() {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
@@ -97,48 +106,34 @@ export default function Home() {
     gsap.ticker.lagSmoothing(0);
 
     let rafRefresh = 0;
-    const refreshScrollMetrics = () => {
-      // Avoid calculating metrics while preloader has overflow: hidden locked
-      if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
-        return;
+    const measure = (safe: boolean) => {
+      try {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh(safe);
+        lenis.resize();
+      } catch {
+        // Ignore transient DOM reconciliation races during dynamic hydration
       }
-      cancelAnimationFrame(rafRefresh);
-      rafRefresh = requestAnimationFrame(() => {
-        try {
-          ScrollTrigger.sort();
-          ScrollTrigger.refresh();
-          if ((window as any).__lenis) {
-            (window as any).__lenis.resize();
-          }
-        } catch {
-          // Ignore transient DOM reconciliation races during dynamic hydration
-        }
-      });
     };
 
-    // Staggered refreshes to catch DOM readiness and Preloader completion
-    const t1 = setTimeout(refreshScrollMetrics, 500);
-    const t2 = setTimeout(refreshScrollMetrics, 1200);
-    const t3 = setTimeout(refreshScrollMetrics, 2200);
-    const t4 = setTimeout(refreshScrollMetrics, 3400);
-
-    const handlePortfolioLoaded = () => {
-      refreshScrollMetrics();
-    };
-    window.addEventListener('portfolio-loaded', handlePortfolioLoaded);
-
+    // Measuring the page blocks for ~100ms, so it happens where nobody can see it: once under the
+    // preloader's cover, then once the hero intro has landed (safe = waits for scrolling to stop).
+    const handlePrepare = () => measure(false);
+    const handleLoaded = () => lenis.resize();
     const handleResize = () => {
-      refreshScrollMetrics();
+      cancelAnimationFrame(rafRefresh);
+      rafRefresh = requestAnimationFrame(() => measure(false));
     };
+    window.addEventListener('portfolio-prepare', handlePrepare);
+    window.addEventListener('portfolio-loaded', handleLoaded);
     window.addEventListener('resize', handleResize);
+    const offSettled = onHeroSettled(() => measure(true));
 
     return () => {
       cancelAnimationFrame(rafRefresh);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
-      window.removeEventListener('portfolio-loaded', handlePortfolioLoaded);
+      offSettled();
+      window.removeEventListener('portfolio-prepare', handlePrepare);
+      window.removeEventListener('portfolio-loaded', handleLoaded);
       window.removeEventListener('resize', handleResize);
       gsap.ticker.remove(updateLenis);
       delete (window as any).__lenis;
@@ -148,6 +143,19 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen bg-[#080808] text-[#E8E5DF] overflow-x-clip">
+      {/* Start the hero photo with the HTML instead of after the scripts; each screen size gets its own */}
+      <link
+        rel="preload"
+        as="image"
+        media="(max-width: 767px)"
+        imageSrcSet={mobilePortrait.srcSet}
+        imageSizes={mobilePortrait.sizes}
+      />
+      <link rel="preload" as="image" media="(min-width: 768px)" href={DESKTOP_PORTRAIT_SRC} crossOrigin="anonymous" />
+
+      {/* Preloader whose aperture opens into the desktop or mobile hero */}
+      {isMobile !== null && <Preloader compact={isMobile} />}
+
       {/* ──────────────────────────────────────────────────────────────────────────
           1. DEDICATED MINIMAL MOBILE VIEW (Visible strictly on screens < 768px)
           Inspired by pareekshithpalat.vercel.app with our custom theme & brand
@@ -171,9 +179,6 @@ export default function Home() {
           sparkCount={7}
           duration={400}
         >
-          {/* Developer Terminal Preloader */}
-          <Preloader />
-
           {/* Subtle Developer Background Ambient Elements */}
           <DeveloperDecorations />
 
