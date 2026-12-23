@@ -69,7 +69,7 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
 
         <div className="px-6 pt-1 pb-5 space-y-4">
           {/* Voucher Micro Header */}
-          <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#141312]/50">
+          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] text-[#141312]/75">
             <span>Connect Pass</span>
             <span className="flex items-center gap-1.5 font-semibold text-[#141312]/70">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
@@ -83,7 +83,7 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
               <h3 className="font-serif text-[26px] leading-[1.05] tracking-[-0.02em] text-[#141312]">
                 Let&apos;s connect.
               </h3>
-              <p className="font-serif italic text-[24px] leading-[1.08] text-[#C75B32]">
+              <p className="font-serif italic text-[24px] leading-[1.08] text-[#9E3F1B]">
                 On LinkedIn.
               </p>
             </div>
@@ -92,22 +92,22 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
             <motion.div
               whileHover={{ scale: 1.08, rotate: -6 }}
               whileTap={{ scale: 0.94 }}
-              className="shrink-0 -rotate-12 h-16 w-16 rounded-full border-2 border-[#C75B32]/80 bg-[#C75B32]/[0.06] flex flex-col items-center justify-center text-center p-1 select-none cursor-default"
+              className="shrink-0 -rotate-12 h-20 w-20 rounded-full border-2 border-[#C75B32]/80 bg-[#C75B32]/[0.06] flex flex-col items-center justify-center text-center p-1 select-none cursor-default"
             >
-              <span className="font-mono text-[6.5px] font-bold uppercase tracking-[0.14em] text-[#C75B32]">
+              <span className="font-mono text-xs font-bold uppercase leading-none tracking-tight text-[#9E3F1B]">
                 Vault #1
               </span>
-              <span className="font-mono text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#C75B32] leading-tight">
+              <span className="font-mono text-sm font-extrabold uppercase tracking-tight text-[#9E3F1B] leading-tight">
                 Cracked
               </span>
-              <span className="font-mono text-[6.5px] font-bold uppercase tracking-[0.14em] text-[#C75B32]">
+              <span className="font-mono text-xs font-bold uppercase leading-none tracking-tight text-[#9E3F1B]">
                 ★ Valid
               </span>
             </motion.div>
           </div>
 
           {/* Dotted Telemetry Specs */}
-          <div className="border-t border-dashed border-[#141312]/20 pt-3 space-y-1.5 font-mono text-[10px]">
+          <div className="border-t border-dashed border-[#141312]/20 pt-3 space-y-1.5 font-mono text-xs">
             {[
               ['CIPHER', 'AES-256-GCM'],
               ['KDF', 'PBKDF2 · 100K'],
@@ -116,7 +116,7 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
               ['SOLVE TIME', formatSolveTime(solveSeconds)],
             ].map(([label, val]) => (
               <div key={label} className="flex items-center justify-between">
-                <span className="text-[#141312]/45 tracking-[0.12em]">{label}</span>
+                <span className="text-[#141312]/75 tracking-[0.12em]">{label}</span>
                 <span className="font-bold text-[#141312]/85">{val}</span>
               </div>
             ))}
@@ -124,13 +124,13 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
 
           {/* Decrypted Payload Quote Box */}
           <div className="rounded-xl bg-[#EAE4D7] border border-[#141312]/10 p-3.5 space-y-1.5">
-            <span className="block font-mono text-[8.5px] uppercase tracking-[0.18em] text-[#141312]/45">
+            <span className="block font-mono text-xs uppercase tracking-[0.18em] text-[#141312]/75">
               Decrypted Payload
             </span>
             <p className="font-serif italic text-[13px] leading-[1.45] text-[#141312]">
               &ldquo;{revealedMessage}&rdquo;
             </p>
-            <p className="font-sans text-[11px] leading-[1.4] text-[#141312]/70 pt-1 border-t border-[#141312]/10">
+            <p className="font-sans text-xs leading-[1.4] text-[#141312]/70 pt-1 border-t border-[#141312]/10">
               Message me on LinkedIn to start a conversation—if we ever meet in person, coffee&apos;s on me.
             </p>
           </div>
@@ -164,7 +164,7 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
                 />
               ))}
             </div>
-            <span className="font-mono text-[8.5px] tracking-[0.26em] text-[#141312]/50">
+            <span className="font-mono text-xs tracking-[0.26em] text-[#141312]/75">
               {voucherCode}
             </span>
           </div>
@@ -174,7 +174,7 @@ export const BountyVoucherReceipt: React.FC<BountyVoucherReceiptProps> = ({
               href={linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-2.5 px-4 rounded-full bg-[#141312] hover:bg-[#C75B32] text-[#F4F0E8] font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-center transition-colors"
+              className="flex-1 py-2.5 px-4 rounded-full bg-[#141312] hover:bg-[#C75B32] text-[#F4F0E8] font-mono text-xs font-bold uppercase tracking-[0.14em] text-center transition-colors"
             >
               Chat on LinkedIn ↗
             </a>

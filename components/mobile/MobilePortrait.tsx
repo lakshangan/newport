@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { MOBILE_PORTRAIT } from '@/lib/heroImages';
 import { animate, useReducedMotion, type MotionValue } from 'framer-motion';
+import { getGpuTier, whenIdle } from '@/lib/gpu';
 import {
   blockFragmentShader,
   blockInstances,
@@ -16,8 +17,6 @@ import { attribute, createProgram } from '@/lib/miniGl';
 import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
 
 const INTRO_S = 2.3;
-/** Intro progress at which the name and buttons start to arrive. */
-const ARRIVE_AT = 0.6;
 /** How far the portrait comes apart by the time it has scrolled away (1 = whole). */
 const SCROLLED_PROGRESS = 0.5;
 
@@ -25,11 +24,8 @@ const SCROLLED_PROGRESS = 0.5;
 const FOCUS_X = 0.5;
 const FOCUS_Y = 0.12;
 
-const BLOCKS: BlockOptions = {
-  cols: 30,
-  rows: 54,
-  debris: 110,
-  debrisRadius: [0.25, 1.3],
+const COMMON = {
+  debrisRadius: [0.25, 1.3] as [number, number],
   // Same crop as object-fit: cover, same look as the photo's contrast(1.04) filter
   frameColor: `
 uniform vec4 uCrop;
@@ -38,7 +34,12 @@ vec3 frameColor(vec2 uv) {
 }`,
 };
 
-function createRenderer(canvas: HTMLCanvasElement, img: HTMLImageElement) {
+const BLOCKS: Record<'low' | 'high', BlockOptions> = {
+  high: { cols: 20, rows: 36, debris: 50, ...COMMON },
+  low: { cols: 14, rows: 25, debris: 24, ...COMMON },
+};
+
+function createRenderer(canvas: HTMLCanvasElement, img: HTMLImageElement, options: BlockOptions) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!gl) throw new Error('WebGL2 unavailable');
   const program = createProgram(
@@ -47,13 +48,13 @@ function createRenderer(canvas: HTMLCanvasElement, img: HTMLImageElement) {
 attribute vec3 position;
 attribute vec3 normal;
 attribute vec2 uv;
-${blockVertexShader(BLOCKS)}`,
-    blockFragmentShader(BLOCKS),
+${blockVertexShader(options)}`,
+    blockFragmentShader(options),
   );
   gl.useProgram(program);
 
   const box = boxVertices();
-  const blocks = blockInstances(BLOCKS);
+  const blocks = blockInstances(options);
   const buffers = [
     attribute(gl, program, 'position', box.position, 3),
     attribute(gl, program, 'normal', box.normal, 3),
@@ -90,7 +91,7 @@ ${blockVertexShader(BLOCKS)}`,
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -116,19 +117,14 @@ ${blockVertexShader(BLOCKS)}`,
 }
 
 /**
- * The mobile hero photo. It flies in as 3D blocks behind the preloader's aperture, and comes apart
- * again as you scroll past. At rest the real <img> is shown and nothing is drawn, so it costs no
+ * The mobile hero photo. Once the page is idle it assembles from 3D blocks, and it comes apart again
+ * as you scroll past. At rest the real <img> is shown and nothing is drawn, so it costs no
  * battery. Without WebGL2, or with reduced motion, it is simply the photo.
  */
-export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: () => void }> = ({
-  scrollY,
-  onArrive,
-}) => {
+export const MobilePortrait: React.FC<{ scrollY: MotionValue<number> }> = ({ scrollY }) => {
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const arriveRef = useRef(onArrive);
-  arriveRef.current = onArrive;
 
   useEffect(() => {
     const img = imgRef.current;
@@ -140,15 +136,7 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
     let landed = false;
     let frame = 0;
     let disposed = false;
-    let revealed = false;
     const cleanups: (() => void)[] = [];
-
-    // A slow photo must not hold back the name, buttons and navigation
-    const offEarly = onHeroReveal(() => {
-      revealed = true;
-      if (!renderer) arriveRef.current();
-    });
-    cleanups.push(offEarly);
 
     const show = (p: number) => {
       progress = p;
@@ -161,7 +149,6 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
     const land = () => {
       if (landed) return;
       landed = true;
-      arriveRef.current();
       setHeroSettled(true);
     };
 
@@ -173,9 +160,10 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
 
     const start = () => {
       if (disposed) return;
-      if (!reduced && img.naturalWidth) {
+      const tier = reduced ? 'none' : getGpuTier();
+      if (tier !== 'none' && img.naturalWidth) {
         try {
-          renderer = createRenderer(canvas, img);
+          renderer = createRenderer(canvas, img, BLOCKS[tier]);
         } catch (err) {
           console.warn('[mobile portrait]', err);
         }
@@ -188,8 +176,8 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
       }
 
       renderer.resize();
-      // Arrived after the aperture opened: the moment has passed, so just show the photo
-      if (revealed) land();
+      // Already scrolling: the moment has passed, so just show the photo
+      if (scrollY.get() > 8) land();
       show(landed ? 1 : 0);
       setHeroReady(true);
 
@@ -212,17 +200,12 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
       cleanups.push(
         onHeroReveal(() => {
           if (landed) return;
-          let arrived = false;
           intro = animate(0, 1, {
             duration: INTRO_S,
             ease: 'linear',
             onUpdate: (p) => {
               if (landed || !renderer) return;
               show(p);
-              if (p > ARRIVE_AT && !arrived) {
-                arrived = true;
-                arriveRef.current();
-              }
             },
             onComplete: land,
           });
@@ -250,16 +233,18 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
       );
     };
 
-    if (img.complete) start();
+    // The photo is on screen from the first paint; the 3D waits until the page has nothing better to do
+    const startWhenIdle = () => cleanups.push(whenIdle(start));
+    if (img.complete) startWhenIdle();
     else {
-      img.addEventListener('load', start, { once: true });
-      img.addEventListener('error', start, { once: true });
+      img.addEventListener('load', startWhenIdle, { once: true });
+      img.addEventListener('error', startWhenIdle, { once: true });
     }
 
     return () => {
       disposed = true;
-      img.removeEventListener('load', start);
-      img.removeEventListener('error', start);
+      img.removeEventListener('load', startWhenIdle);
+      img.removeEventListener('error', startWhenIdle);
       cancelAnimationFrame(frame);
       cleanups.forEach((fn) => fn());
       renderer?.dispose();
@@ -272,7 +257,8 @@ export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: 
       <Image
         ref={imgRef}
         {...MOBILE_PORTRAIT}
-        priority
+        alt={MOBILE_PORTRAIT.alt}
+        loading="eager" // components/HomeClient.tsx preloads it, for phones only
         className="object-cover object-[50%_12%] filter contrast-[1.04] brightness-100"
       />
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full" style={{ visibility: 'hidden' }} />

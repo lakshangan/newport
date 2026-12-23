@@ -3,8 +3,7 @@
 import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useInView } from '@/hooks/useInView';
-import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
+import type { SceneState } from './SceneGate';
 
 interface ArchitecturalDepthCanvasProps {
   progressRef: React.MutableRefObject<number>;
@@ -116,28 +115,19 @@ function SpatialRig({ progressRef, velocityRef }: ArchitecturalDepthCanvasProps)
   );
 }
 
-export const ArchitecturalDepthCanvas: React.FC<ArchitecturalDepthCanvasProps> = ({
+export const ArchitecturalDepthCanvas: React.FC<ArchitecturalDepthCanvasProps & SceneState> = ({
   progressRef,
   velocityRef,
-}) => {
-  const { ref, inView } = useInView<HTMLDivElement>('250px');
-  const mountCanvas = useDeferredCanvas(1);
-
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 opacity-85"
-    >
-      {mountCanvas && <Canvas
-        frameloop={inView ? 'always' : 'never'}
+  active,
+  reducedMotion,
+}) => (
+      <Canvas
+        frameloop={reducedMotion ? 'demand' : active ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 48 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}
       >
         <fog attach="fog" args={['#080808', 6, 18]} />
         <SpatialRig progressRef={progressRef} velocityRef={velocityRef} />
-      </Canvas>}
-    </div>
-  );
-};
+      </Canvas>
+);

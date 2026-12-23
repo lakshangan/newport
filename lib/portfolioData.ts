@@ -69,87 +69,8 @@ export const PORTFOLIO_DATA = {
     { label: 'SYSTEM', value: 'LKG // 001' },
   ],
 
+  /** Not shown on the site. Featured projects live in lib/projects.ts. */
   projects: [
-    {
-      id: 'mindspace-ios',
-      number: '01',
-      title: 'MINDSPACE (iOS APP)',
-      tagline: 'Calm focus, mind-mapping & intentional daily capture — currently in active development.',
-      description:
-        'An iOS app in active development crafted for distraction-free thinking, spatial mind-mapping, and seamless daily capture.',
-      technologies: ['Swift / iOS', 'Next.js', 'TypeScript', 'AI'],
-      category: 'iOS App & AI',
-      sceneType: 'medtech',
-      problem:
-        'Modern note-taking and productivity apps feel noisy, cluttered, and pull users out of deep thinking.',
-      concept:
-        'Design a calm, tactile iOS workspace that pairs clean spatial organization with lightweight AI synthesis.',
-      solution:
-        'Building Mindspace for iOS alongside a live web companion at mindspace-sigma-one.vercel.app.',
-      myRole: 'Creator & iOS / Full-Stack Developer',
-      githubUrl: 'https://github.com/lakshangan',
-      demoUrl: 'https://mindspace-sigma-one.vercel.app/',
-    },
-    {
-      id: 'mochi-desktop-pet',
-      number: '01',
-      title: 'MOCHI DESKTOP PET',
-      tagline: 'Interactive desktop companion with app awareness & 3D physics.',
-      description:
-        'A cross-platform desktop application built with Electron, React, and Three.js. Features active app awareness, focus timers, notes, and a glowing LED face matrix.',
-      technologies: ['Electron', 'React', 'Three.js', 'TypeScript', 'Node.js'],
-      category: 'Desktop App & 3D',
-      sceneType: 'landvault',
-      problem:
-        'Developers and creators often feel isolated during long work sessions and struggle with screen fatigue and timer burnout.',
-      concept:
-        'Build a lightweight, ambient desktop pet that floats above windows, responds to active work context and typing without compromising privacy.',
-      solution:
-        'Engineered an offline-first desktop companion with real-time cursor tracking, 3D orb physics, Pomodoro focus flows, and zero telemetry.',
-      myRole: 'Full-Stack & Desktop Developer',
-      githubUrl: 'https://github.com/lakshangan/mochi',
-      demoUrl: 'https://mochidesktoppet.vercel.app/',
-    },
-    {
-      id: 'jayam-website',
-      number: '02',
-      title: 'JAYAM WEBSITE',
-      tagline: 'Full-stack corporate platform & bespoke web application.',
-      description:
-        'A full-stack corporate platform and web application built with modern responsive architecture and motion UI.',
-      technologies: ['React', 'Next.js', 'Tailwind CSS', 'TypeScript', 'Node.js'],
-      category: 'Full-Stack Web',
-      sceneType: 'landvault',
-      problem:
-        'Traditional legacy business platforms lack modern web speed, responsive mobile adaptation, and interactive UX.',
-      concept:
-        'Architect a lightning-fast Next.js platform with modular component architecture and streamlined lead pipelines.',
-      solution:
-        'Engineered an enterprise-grade full-stack website delivering top core web vitals and zero-friction navigation.',
-      myRole: 'Full-Stack Developer',
-      githubUrl: 'https://github.com/lakshangan/jayam-website-',
-      demoUrl: 'https://jayamwebsite.vercel.app/',
-    },
-    {
-      id: 'land-vault',
-      number: '03',
-      title: 'LAND VAULT V2',
-      tagline: 'Tokenizing real estate for decentralized finance.',
-      description:
-        'A smart contract system for transferring crypto assets and enabling fractionalized real estate ownership on EVM chains.',
-      technologies: ['Solidity', 'Ethereum', 'React', 'Thirdweb', 'Hardhat'],
-      category: 'Smart Contracts / DeFi',
-      sceneType: 'landvault',
-      problem:
-        'High capital entry barriers and severe illiquidity in traditional real estate prevent fractional participation.',
-      concept:
-        'Represent physical land deeds as ERC-721/ERC-1155 tokenized vaults with automated yield distribution.',
-      solution:
-        'Architected fractionalized asset vaults with automated rental dividend distribution and zero-friction secondary trading.',
-      myRole: 'Full-Stack & Smart Contract Developer',
-      githubUrl: 'https://github.com/lakshangan/Land-vault-v2',
-      demoUrl: 'https://land-vault-v2.vercel.app/',
-    },
     {
       id: 'nuna-organic',
       number: '04',

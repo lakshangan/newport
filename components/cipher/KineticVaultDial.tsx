@@ -106,14 +106,14 @@ export const KineticVaultDial: React.FC<KineticVaultDialProps> = ({
 
       {/* Status Micro-Label */}
       <span
-        className={`font-mono text-[9.5px] font-bold uppercase tracking-[0.18em] transition-colors ${
+        className={`font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors ${
           isUnlocked
             ? 'text-emerald-400'
             : isError
             ? 'text-rose-400'
             : isBusy || isTyping
             ? 'text-[#E06D43]'
-            : 'text-white/50 group-hover:text-white/80'
+            : 'text-white/70 group-hover:text-white/80'
         }`}
       >
         {label}

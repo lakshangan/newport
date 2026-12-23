@@ -104,7 +104,7 @@ export const AchievementsShowcaseSection: React.FC = () => {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-[#111116] border border-[#111116] text-xs font-mono text-white tracking-[0.2em] uppercase shadow-2xl"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#C75B32] animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-[#E06D43] animate-pulse" />
             <DecryptedText
               text="// COMPETITIVE MILESTONES & DISCIPLINE"
               speed={35}

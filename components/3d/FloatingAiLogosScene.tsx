@@ -4,8 +4,7 @@ import React, { type FC, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { useInView } from '@/hooks/useInView';
-import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
+import type { SceneState } from './SceneGate';
 
 /* -------------------------------------------------------------------------- */
 /*  Sculpted 3D Extruded Geometries                                           */
@@ -130,7 +129,7 @@ const Claude3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Claude</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Claude</span>
       </Html>
     </Float>
   );
@@ -160,7 +159,7 @@ const Antigravity3D: FC<{ position: [number, number, number] }> = ({ position })
         </mesh>
       </group>
       <Html center position={[0, -0.82, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Antigravity</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Antigravity</span>
       </Html>
     </Float>
   );
@@ -191,7 +190,7 @@ const Gemini3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.82, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Gemini</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Gemini</span>
       </Html>
     </Float>
   );
@@ -221,7 +220,7 @@ const ChatGPT3D: FC<{ position: [number, number, number] }> = ({ position }) => 
         ))}
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">ChatGPT</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">ChatGPT</span>
       </Html>
     </Float>
   );
@@ -258,7 +257,7 @@ const Codex3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Codex</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Codex</span>
       </Html>
     </Float>
   );
@@ -293,18 +292,9 @@ function PerimeterRig() {
   );
 }
 
-export const FloatingAiLogosScene: React.FC = () => {
-  const { ref, inView } = useInView<HTMLDivElement>('250px');
-  const mountCanvas = useDeferredCanvas(0);
-
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 hidden md:block opacity-90"
-    >
-      {mountCanvas && <Canvas
-        frameloop={inView ? 'always' : 'never'}
+export const FloatingAiLogosScene: React.FC<SceneState> = ({ active, reducedMotion }) => (
+      <Canvas
+        frameloop={reducedMotion ? 'demand' : active ? 'always' : 'never'}
         camera={{ position: [0, 0, 8], fov: 45 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}
@@ -314,7 +304,5 @@ export const FloatingAiLogosScene: React.FC = () => {
         <directionalLight position={[-5, -3, 3]} intensity={1.2} color="#E06D43" />
         <pointLight position={[0, 4, 2]} intensity={0.9} color="#93C5FD" />
         <PerimeterRig />
-      </Canvas>}
-    </div>
-  );
-};
+      </Canvas>
+);

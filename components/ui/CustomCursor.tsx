@@ -263,7 +263,7 @@ export function SmoothCursor({
         {/* Floating Contextual Hover Badge */}
         {isHovered && hoverText && (
           <div className="absolute left-8 top-2 pointer-events-none flex items-center px-2.5 py-1 rounded-full bg-[#111115]/90 border border-[#C75B32]/50 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-90 duration-150">
-            <span className="text-[10px] font-mono tracking-widest font-bold text-[#E8E5DF] uppercase whitespace-nowrap">
+            <span className="text-xs font-mono tracking-widest font-bold text-[#E8E5DF] uppercase whitespace-nowrap">
               {hoverText}
             </span>
           </div>
