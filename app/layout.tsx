@@ -85,6 +85,10 @@ export default function RootLayout({
         {/* Subtle Film Grain Noise Overlay */}
         <div className="grain-overlay" />
         {children}
+        {/* Reveal animations start hidden; without JavaScript they would stay that way */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </body>
     </html>
   );

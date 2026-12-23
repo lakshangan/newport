@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { getImageProps } from 'next/image';
 import Lenis from 'lenis';
+import { MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { DeveloperDecorations } from '@/components/ui/DeveloperDecorations';
@@ -92,7 +93,7 @@ export function HomeClient() {
     const isTouchOnly = window.matchMedia('(pointer: coarse) and (hover: none)').matches;
     const lenis = new Lenis({
       lerp: isTouchOnly ? 0.12 : 0.085,
-      smoothWheel: true,
+      smoothWheel: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       wheelMultiplier: 1.0,
       touchMultiplier: 1.2,
       syncTouch: false,
@@ -185,6 +186,7 @@ export function HomeClient() {
       )}
       {isMobile === false && (
         <div>
+        <MotionConfig reducedMotion="user">
         <ClickSpark
           sparkColor={['#FFA266', '#E88053', '#FFFFFF', '#C75B32']}
           sparkSize={10}
@@ -230,6 +232,7 @@ export function HomeClient() {
           {/* Minimal Footer */}
           <Footer />
         </ClickSpark>
+        </MotionConfig>
         </div>
       )}
     </main>

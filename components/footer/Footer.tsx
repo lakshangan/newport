@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
           <div className="font-display text-2xl font-bold uppercase text-[#E8E5DF]">
             {PORTFOLIO_DATA.personal.shortName}
           </div>
-          <div className="text-[11px] text-[#8E8B85]/70">
+          <div className="text-xs text-[#A09D96]">
             FULL-STACK DEVELOPER / AI / BLOCKCHAIN
           </div>
         </div>
@@ -69,11 +69,11 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Right: Copyright & System Status */}
-        <div className="text-[11px] text-[#8E8B85]/70 text-center md:text-right space-y-1">
+        <div className="text-xs text-[#A09D96] text-center md:text-right space-y-1">
           <div>
             © {PORTFOLIO_DATA.personal.year} {PORTFOLIO_DATA.personal.name}. ALL RIGHTS RESERVED.
           </div>
-          <div className="text-[10px] text-[#8E8B85]/40 select-none">
+          <div className="text-xs text-[#A09D96] select-none">
             SYS_INTEGRITY: 200 OK &bull; ALL SYSTEMS OPERATIONAL
           </div>
         </div>

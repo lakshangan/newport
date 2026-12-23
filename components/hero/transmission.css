@@ -7,7 +7,7 @@
 :root {
   --tx-bg: #080808;
   --tx-ink: #e9e6d8;
-  --tx-soft: rgba(233, 230, 216, 0.6);
+  --tx-soft: rgba(233, 230, 216, 0.75);
   --tx-dim: rgba(233, 230, 216, 0.35);
   --tx-accent: #FFA266;
   --tx-orange: #E88053;
@@ -89,7 +89,7 @@
   align-items: center;
   padding: clamp(14px, 1.8vw, 22px) 0 12px;
   border-bottom: 1px solid var(--tx-rule);
-  font: 500 10.5px/1 var(--tx-mono);
+  font: 500 12px/1 var(--tx-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   pointer-events: none;
@@ -130,7 +130,7 @@
   left: clamp(16px, 2.4vw, 32px);
   top: 76px;
   margin: 0;
-  font: 500 10px/1.7 var(--tx-mono);
+  font: 500 12px/1.7 var(--tx-mono);
   letter-spacing: 0.04em;
   color: var(--tx-dim);
   white-space: pre;
@@ -191,7 +191,7 @@
 
 .tx-hint__in {
   display: block;
-  font: 500 10px/1 var(--tx-mono);
+  font: 500 12px/1 var(--tx-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--tx-soft);
@@ -241,7 +241,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--tx-accent);
@@ -294,7 +294,7 @@
   gap: 8px;
   margin-top: 2px;
   font-family: var(--font-mono), monospace;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--tx-soft);
@@ -360,7 +360,7 @@
 
 .tx-bio-tag {
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -378,8 +378,8 @@
 .tx-bio-text {
   margin: 0;
   font-family: var(--font-sans), 'Inter', -apple-system, sans-serif;
-  font-size: 13px;
-  line-height: 1.62;
+  font-size: 14px;
+  line-height: 1.6;
   color: #E9E6D8;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -412,7 +412,7 @@
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono), monospace;
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(233, 230, 216, 0.65);
@@ -479,7 +479,7 @@
   border: 0;
   background: transparent;
   color: var(--tx-soft);
-  font: 500 10.5px/1 var(--tx-mono);
+  font: 500 12px/1 var(--tx-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 10px 13px;
@@ -523,7 +523,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 12px;
-  font: 500 11px/1 var(--font-mono), monospace;
+  font: 500 12px/1 var(--font-mono), monospace;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--tx-accent);
@@ -572,7 +572,7 @@
 
 .tx-final__btn {
   appearance: none;
-  font: 500 11px/1 var(--font-mono), monospace;
+  font: 500 12px/1 var(--font-mono), monospace;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   padding: 13px 22px;
@@ -643,7 +643,7 @@
   }
   .tx-log {
     top: 64px;
-    font-size: 9px;
+    font-size: 12px;
     max-height: 30vh;
     overflow: hidden;
   }

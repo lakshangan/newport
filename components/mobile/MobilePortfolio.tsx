@@ -18,6 +18,7 @@ import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { PROJECTS } from '@/lib/projects';
 import { ProjectFields, ProjectShot } from '@/components/projects/ProjectParts';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
+import { prefersReducedMotion } from '@/lib/gpu';
 import { SECTIONS, type SectionId } from '@/lib/sections';
 import { WINS, type Win } from '@/lib/wins';
 import { Testimonials } from '@/components/testimonials/Testimonials';
@@ -97,7 +98,7 @@ export const MobilePortfolio: React.FC = () => {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
   const handleJumpTo = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
@@ -105,7 +106,7 @@ export const MobilePortfolio: React.FC = () => {
     setActiveNav(id);
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
@@ -118,7 +119,7 @@ export const MobilePortfolio: React.FC = () => {
       <header className="fixed top-3 inset-x-3 max-w-md mx-auto z-50">
         <nav
           aria-label="Primary navigation"
-          className="h-12 px-3 rounded-full bg-black/80 backdrop-blur-lg border border-white/[0.12] flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          className="h-12 px-1.5 min-[380px]:px-2 rounded-full bg-black/80 backdrop-blur-lg border border-white/[0.12] flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           {/* Identity Wordmark */}
           <motion.a
@@ -129,7 +130,7 @@ export const MobilePortfolio: React.FC = () => {
               scrollToTop();
             }}
             whileTap={{ scale: 0.92 }}
-            className="group pl-2 py-1 flex items-center"
+            className="group shrink-0 px-1.5 py-2.5 flex items-center"
             aria-label="Lakshan - Home"
           >
             <span className="text-[13.5px] font-semibold tracking-tight bg-gradient-to-r from-white via-white/95 to-white/80 bg-clip-text text-transparent">
@@ -138,7 +139,7 @@ export const MobilePortfolio: React.FC = () => {
           </motion.a>
 
           {/* Interactive Jump Pills with Sliding Active Pill */}
-          <div className="flex items-center gap-0.5 text-[11px] font-medium">
+          <div className="flex min-w-0 items-center overflow-x-auto text-xs font-medium [scrollbar-width:none]">
             {SECTIONS.map((item) => {
               const isActive = activeNav === item.id;
               const isContact = item.id === 'contact';
@@ -146,15 +147,16 @@ export const MobilePortfolio: React.FC = () => {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
+                  aria-current={isActive ? 'true' : undefined}
                   onClick={(e) => handleJumpTo(e, item.id)}
-                  className={`relative px-2.5 py-1 rounded-full transition-colors active:scale-95 ${
+                  className={`relative shrink-0 px-[4.5px] min-[380px]:px-[7px] py-2.5 rounded-full transition-colors active:scale-95 ${
                     isActive
                       ? isContact
                         ? 'text-black font-semibold'
                         : 'text-white font-semibold'
                       : isContact
                       ? 'text-white/85'
-                      : 'text-white/60'
+                      : 'text-white/70'
                   }`}
                 >
                   {isActive && (
@@ -177,7 +179,7 @@ export const MobilePortfolio: React.FC = () => {
       {/* ──────────────────────────────────────────────────────────────────────────
           APPLE KEYNOTE HERO (Parallax Portrait + Tactile Buttons)
       ────────────────────────────────────────────────────────────────────────── */}
-      <section className="relative min-h-[92svh] flex flex-col justify-end px-5 pt-20 pb-6 overflow-hidden">
+      <section className="relative flex flex-col justify-end px-5 pt-[34svh] pb-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none select-none">
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-80 h-80 bg-white/[0.03] rounded-full blur-[100px]" />
           <div className="absolute bottom-1/4 right-0 w-60 h-60 bg-white/[0.02] rounded-full blur-[90px]" />
@@ -189,7 +191,7 @@ export const MobilePortfolio: React.FC = () => {
           className="absolute inset-0 z-0 flex items-start justify-center pointer-events-none select-none overflow-hidden"
         >
           <div
-            className="relative h-[85vh] w-full max-w-md mx-auto"
+            className="relative h-[56svh] w-full max-w-md mx-auto"
             style={{
               maskImage: 'linear-gradient(to bottom, black 0%, black 60%, transparent 98%)',
               WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, transparent 98%)',
@@ -197,7 +199,7 @@ export const MobilePortfolio: React.FC = () => {
           >
             <MobilePortrait scrollY={scrollY} />
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#050507] via-[#050507]/80 to-transparent" />
         </motion.div>
 
         {/* Hero Content with Staggered Spring Entrance */}
@@ -209,11 +211,11 @@ export const MobilePortfolio: React.FC = () => {
               Lakshan Ganesan
             </h1>
             <p className="text-sm font-medium text-white/70 tracking-tight">
-              Full-Stack Developer <span className="text-white/30">•</span> Web3 &amp; AI Builder
+              Full-Stack Developer <span className="text-white/70">•</span> Web3 &amp; AI Builder
             </p>
           </div>
 
-          <p className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto font-normal">
+          <p className="text-sm text-white/70 leading-relaxed max-w-xs mx-auto font-normal">
             I build fast web apps, smart contracts, and AI tools with a focus on clean design and smooth user experience.
           </p>
 
@@ -240,10 +242,10 @@ export const MobilePortfolio: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-5 scroll-mt-16"
+        className="px-4 py-8 max-w-md mx-auto space-y-5 scroll-mt-20"
       >
         <div>
-          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/40">Selected Work</h2>
+          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/70">Selected Work</h2>
           <p className="text-lg font-bold text-white tracking-tight mt-0.5">Things I&apos;ve Built</p>
         </div>
 
@@ -255,9 +257,10 @@ export const MobilePortfolio: React.FC = () => {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedCategory(cat)}
-                className={`relative flex-1 py-1.5 text-[11px] font-medium rounded-full transition-colors text-center ${
-                  active ? 'text-black font-semibold' : 'text-white/60 hover:text-white'
+                className={`relative flex-1 py-1.5 text-xs font-medium rounded-full transition-colors text-center ${
+                  active ? 'text-black font-semibold' : 'text-white/70 hover:text-white'
                 }`}
               >
                 {active && (
@@ -371,7 +374,7 @@ export const MobilePortfolio: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-20"
       >
         <div>
           <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/70">Wins</h2>
@@ -437,10 +440,10 @@ export const MobilePortfolio: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-20"
       >
         <div>
-          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/40">Journey</h2>
+          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/70">Journey</h2>
           <p className="text-lg font-bold text-white tracking-tight mt-0.5">Experience &amp; Roles</p>
         </div>
 
@@ -458,20 +461,20 @@ export const MobilePortfolio: React.FC = () => {
                 className="p-4 space-y-2 hover:bg-white/[0.02] transition-colors"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-white/50 font-semibold">{exp.year}</span>
+                  <span className="text-xs font-mono text-white/70 font-semibold">{exp.year}</span>
                   {exp.isCurrent ? (
-                    <span className="px-2 py-0.5 text-[9px] font-mono rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
+                    <span className="px-2 py-0.5 text-xs font-mono rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
                       Current
                     </span>
                   ) : isCampusAmbassador ? (
-                    <span className="px-2 py-0.5 text-[9px] font-mono rounded-full bg-white/[0.06] text-white/70 border border-white/[0.08] font-medium">
+                    <span className="px-2 py-0.5 text-xs font-mono rounded-full bg-white/[0.06] text-white/70 border border-white/[0.08] font-medium">
                       Govt of India
                     </span>
                   ) : null}
                 </div>
                 <h3 className="text-sm font-bold text-white tracking-tight">{exp.role}</h3>
-                <div className="text-xs text-white/50 font-medium">{exp.company}</div>
-                <p className="text-xs text-white/60 leading-relaxed pt-0.5">{exp.description}</p>
+                <div className="text-xs text-white/70 font-medium">{exp.company}</div>
+                <p className="text-sm text-white/70 leading-relaxed pt-0.5">{exp.description}</p>
 
                 {isCampusAmbassador && (
                   <button
@@ -490,8 +493,8 @@ export const MobilePortfolio: React.FC = () => {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[11px] font-bold text-white truncate">Official MeitY Certificate</div>
-                      <div className="text-[10px] text-white/50 flex items-center gap-1 font-mono">
+                      <div className="text-xs font-bold text-white">Official MeitY Certificate</div>
+                      <div className="text-xs text-white/70 flex items-center gap-1 font-mono">
                         <span>Tap to view certificate</span>
                         <ArrowUpRight className="w-2.5 h-2.5" />
                       </div>
@@ -513,9 +516,9 @@ export const MobilePortfolio: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-20"
       >
-        <div className="flex items-center gap-2 text-white/40">
+        <div className="flex items-center gap-2 text-white/70">
           <span className="h-px w-5 bg-white/20" />
           <h2 className="text-xs font-mono font-medium uppercase tracking-wider">About Me</h2>
         </div>
@@ -523,10 +526,10 @@ export const MobilePortfolio: React.FC = () => {
         <div className="space-y-2.5">
           <h3 className="text-2xl xs:text-3xl font-bold tracking-tight text-white leading-snug">
             I turn ideas into products. <br />
-            <span className="text-white/60">Fast, thoughtful, and built to scale.</span>
+            <span className="text-white/70">Fast, thoughtful, and built to scale.</span>
           </h3>
 
-          <p className="text-xs text-white/70 leading-relaxed font-normal">
+          <p className="text-sm text-white/70 leading-relaxed font-normal">
             Whether it’s designing slick web apps, training AI models, or building on-chain systems — I love solving
             hard problems and shipping things people actually enjoy using.
           </p>
@@ -544,21 +547,21 @@ export const MobilePortfolio: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setExpandedFocus(isOpen ? null : area.id)}
-                  className="w-full p-3.5 flex items-center justify-between text-left active:bg-white/[0.04] transition-colors"
+                  className="w-full p-3.5 flex items-center justify-between gap-2 text-left active:bg-white/[0.04] transition-colors"
                   aria-expanded={isOpen}
                 >
                   <div className="min-w-0 pr-2">
                     <span className="text-xs font-semibold text-white block">{area.title}</span>
-                    <span className="text-[11px] text-white/50 block truncate">{area.subtitle}</span>
+                    <span className="text-xs text-white/70 block">{area.subtitle}</span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-mono text-white/60 bg-white/[0.05] px-2.5 py-1 rounded-full border border-white/[0.06]">
+                    <span className="hidden min-[430px]:inline text-xs font-mono text-white/70 bg-white/[0.05] px-2.5 py-1 rounded-full border border-white/[0.06]">
                       {area.badge}
                     </span>
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.25 }}
-                      className="text-white/40"
+                      className="text-white/70"
                     >
                       <ChevronDown className="w-3.5 h-3.5" />
                     </motion.span>
@@ -573,7 +576,7 @@ export const MobilePortfolio: React.FC = () => {
                       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="px-3.5 pb-3.5 pt-0.5 text-[11px] text-white/65 leading-relaxed">
+                      <p className="px-3.5 pb-3.5 pt-0.5 text-sm text-white/70 leading-relaxed">
                         {area.detail}
                       </p>
                     </motion.div>
@@ -603,7 +606,7 @@ export const MobilePortfolio: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto scroll-mt-16"
+        className="px-4 py-8 max-w-md mx-auto scroll-mt-20"
       >
         <motion.div {...cardReveal()} className="rounded-3xl bg-gradient-to-b from-white/[0.05] to-white/[0.02] border border-white/[0.1] p-6 space-y-5 shadow-xl text-center">
           <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center mx-auto text-white">
@@ -612,7 +615,7 @@ export const MobilePortfolio: React.FC = () => {
 
           <div className="space-y-1.5">
             <h2 className="text-2xl font-extrabold text-white tracking-tight">Let&apos;s build together.</h2>
-            <p className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto">
+            <p className="text-sm text-white/70 leading-relaxed max-w-xs mx-auto">
               I&apos;m always open to talking about new projects, engineering roles, or interesting ideas.
             </p>
           </div>
@@ -623,11 +626,11 @@ export const MobilePortfolio: React.FC = () => {
             whileTap={{ scale: 0.97 }}
             className="w-full py-3 px-4 rounded-2xl bg-black/60 border border-white/[0.12] hover:border-white/30 text-white flex items-center justify-between group transition-colors"
           >
-            <div className="flex items-center gap-2 text-left truncate">
+            <div className="flex items-center gap-2 text-left min-w-0">
               <Mail className="w-4 h-4 text-white/70 flex-shrink-0" />
-              <span className="text-xs font-mono truncate">{PORTFOLIO_DATA.personal.email}</span>
+              <span className="text-xs font-mono break-all">{PORTFOLIO_DATA.personal.email}</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-mono text-white/70 flex-shrink-0 ml-2">
+            <div className="flex items-center gap-1 text-xs font-mono text-white/70 flex-shrink-0 ml-2">
               {emailCopied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -636,7 +639,7 @@ export const MobilePortfolio: React.FC = () => {
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
-                  <span className="hidden xs:inline text-white/60">Copy</span>
+                  <span className="hidden xs:inline text-white/70">Copy</span>
                 </>
               )}
             </div>
@@ -664,7 +667,7 @@ export const MobilePortfolio: React.FC = () => {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.12] transition-colors"
+                className="w-11 h-11 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.12] transition-colors"
                 aria-label={label}
               >
                 <Icon className="w-4 h-4" />
@@ -678,19 +681,19 @@ export const MobilePortfolio: React.FC = () => {
           MINIMAL FOOTER
       ────────────────────────────────────────────────────────────────────────── */}
       <footer className="pt-6 px-4 max-w-md mx-auto text-center space-y-3">
-        <div className="flex items-center justify-between text-[11px] font-mono text-white/40">
+        <div className="flex items-center justify-between text-xs font-mono text-white/70">
           <span>© 2026 LAKSHAN GANESAN</span>
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
             onClick={scrollToTop}
-            className="flex items-center gap-1 text-white/60 hover:text-white transition-colors"
+            className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
           >
             <span>BACK TO TOP</span>
             <ArrowUp className="w-3 h-3" />
           </motion.button>
         </div>
-        <p className="text-[10px] font-mono text-white/30">Crafted with Next.js &amp; TypeScript</p>
+        <p className="text-xs font-mono text-white/70">Crafted with Next.js &amp; TypeScript</p>
       </footer>
     </div>
     </MotionConfig>

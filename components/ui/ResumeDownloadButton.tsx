@@ -39,7 +39,7 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
   const isMobile = variant === 'mobile';
 
   const sizeClasses = isHero
-    ? 'px-3.5 py-1.5 text-[11px] font-mono tracking-wider rounded-full'
+    ? 'px-3.5 py-1.5 text-xs font-mono tracking-wider rounded-full'
     : isMobile
     ? 'flex-1 py-2.5 px-4 text-xs font-medium tracking-tight rounded-full justify-center'
     : 'px-5 py-3 text-xs sm:text-sm font-mono tracking-wider rounded-full';

@@ -129,7 +129,7 @@ const Claude3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Claude</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Claude</span>
       </Html>
     </Float>
   );
@@ -159,7 +159,7 @@ const Antigravity3D: FC<{ position: [number, number, number] }> = ({ position })
         </mesh>
       </group>
       <Html center position={[0, -0.82, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Antigravity</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Antigravity</span>
       </Html>
     </Float>
   );
@@ -190,7 +190,7 @@ const Gemini3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.82, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Gemini</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Gemini</span>
       </Html>
     </Float>
   );
@@ -220,7 +220,7 @@ const ChatGPT3D: FC<{ position: [number, number, number] }> = ({ position }) => 
         ))}
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">ChatGPT</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">ChatGPT</span>
       </Html>
     </Float>
   );
@@ -257,7 +257,7 @@ const Codex3D: FC<{ position: [number, number, number] }> = ({ position }) => {
         </mesh>
       </group>
       <Html center position={[0, -0.78, 0]} className="pointer-events-none select-none">
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Codex</span>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">Codex</span>
       </Html>
     </Float>
   );

@@ -459,7 +459,7 @@ With the help of this decoding key and the parameters above, please derive the A
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="text-center space-y-2.5 mb-3 lg:px-52"
         >
-          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.24em] text-white/50">
+          <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.24em] text-white/70">
             <span className="h-1.5 w-1.5 rounded-full bg-[#E06D43]" />
             <span>Cryptographic Bounty · AES-256-GCM</span>
           </span>
@@ -477,7 +477,7 @@ With the help of this decoding key and the parameters above, please derive the A
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsPhoneOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-full bg-[#151413] hover:bg-[#1e1c1a] border border-white/[0.14] px-4 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#F2EFE9] shadow-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#151413] hover:bg-[#1e1c1a] border border-white/[0.14] px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F2EFE9] shadow-lg transition-colors cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5 text-[#E06D43]" />
               <span>{isPhoneOpen ? 'Fold iPhone Duo' : 'Unfold iPhone Duo'}</span>
@@ -525,10 +525,10 @@ With the help of this decoding key and the parameters above, please derive the A
                 ))}
               </div>
               <span className="flex flex-col">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
                   PBKDF2 · 100K
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/45">
+                <span className="font-mono text-xs uppercase tracking-[0.12em] text-white/70">
                   {isTyping ? 'Deriving Key…' : 'SHA-256 Salt'}
                 </span>
               </span>
@@ -568,7 +568,7 @@ With the help of this decoding key and the parameters above, please derive the A
                   );
                 })}
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#F2EFE9]">
                 {showHint ? 'Hide Clues' : `Clues ${matchedClues}/3`}
               </span>
             </motion.button>
@@ -592,7 +592,7 @@ With the help of this decoding key and the parameters above, please derive the A
                 <AnimatedCoffeeCup className="w-6 h-6" />
               </span>
               <div className="flex flex-col">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#E06D43]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#E06D43]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       status === 'success' ? 'bg-emerald-400' : 'bg-[#E06D43] animate-pulse'
@@ -614,7 +614,7 @@ With the help of this decoding key and the parameters above, please derive the A
             {/* 3. Real-Time Vault Telemetry Pill */}
             <motion.div
               whileHover={{ scale: 1.04, x: -4 }}
-              className={`inline-flex items-center gap-2.5 rounded-2xl px-4 py-2.5 backdrop-blur-md shadow-[0_18px_36px_rgba(0,0,0,0.85)] border font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors ${
+              className={`inline-flex items-center gap-2.5 rounded-2xl px-4 py-2.5 backdrop-blur-md shadow-[0_18px_36px_rgba(0,0,0,0.85)] border font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors ${
                 status === 'success'
                   ? 'bg-emerald-950/80 border-emerald-400/40 text-emerald-300'
                   : status === 'error'
@@ -682,12 +682,12 @@ With the help of this decoding key and the parameters above, please derive the A
                   {/* Prompt Copy with Inline Visual Chips */}
                   <p className="font-sans text-[13px] sm:text-[13.5px] font-medium leading-[1.38] tracking-[-0.01em] text-[#F5F5F7]">
                     I locked a secret note behind{' '}
-                    <span className="inline-flex items-center gap-1 align-middle rounded-lg bg-white/[0.08] border border-white/10 px-2 py-0.5 text-[10.5px] font-mono font-bold text-[#ECE8E1]">
+                    <span className="inline-flex items-center gap-1 align-middle rounded-lg bg-white/[0.08] border border-white/10 px-2 py-0.5 text-xs font-mono font-bold text-[#ECE8E1]">
                       <KeyRound className="w-3 h-3" />
                       AES-256
                     </span>
                     . Find the{' '}
-                    <span className="inline-flex items-center align-middle rounded-lg bg-[#E06D43] px-2 py-0.5 text-[10.5px] font-mono font-extrabold text-[#140B07]">
+                    <span className="inline-flex items-center align-middle rounded-lg bg-[#E06D43] px-2 py-0.5 text-xs font-mono font-extrabold text-[#140B07]">
                       3 CLUES
                     </span>{' '}
                     on this site, enter <code className="font-mono text-xs text-[#E06D43]">word1-word2-word3</code>, and let&apos;s connect on LinkedIn{' '}
@@ -699,13 +699,13 @@ With the help of this decoding key and the parameters above, please derive the A
 
                   {/* Ciphertext Copy Row */}
                   <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0B0B0C] border border-white/[0.07] px-2.5 py-1.5">
-                    <span className="font-mono text-[10.5px] text-white/65 truncate select-all">
+                    <span className="font-mono text-xs text-white/70 truncate select-all">
                       &gt; {scrambleDisplay}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyPayload}
-                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-2.5 py-1 font-mono text-[10px] text-white/85 transition-colors cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] px-2.5 py-1 font-mono text-xs text-white/85 transition-colors cursor-pointer"
                     >
                       {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-[#E06D43]" />}
                       <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -713,38 +713,38 @@ With the help of this decoding key and the parameters above, please derive the A
                   </div>
 
                   {/* Live VAULT_LOG Terminal Telemetry (Reacts to every input) */}
-                  <div className="rounded-xl bg-[#070709] border border-white/[0.06] px-3 py-2 font-mono text-[10px] leading-[1.45] space-y-0.5">
-                    <div className="text-white/35 uppercase tracking-[0.14em] text-[8.5px]">
+                  <div className="rounded-xl bg-[#070709] border border-white/[0.06] px-3 py-2 font-mono text-xs leading-[1.45] space-y-0.5">
+                    <div className="text-white/70 uppercase tracking-[0.14em] text-xs">
                       &gt;_ VAULT_LOG
                     </div>
                     {status === 'success' ? (
                       <>
-                        <div className="text-white/55 truncate">
+                        <div className="text-white/70 break-words">
                           $ pbkdf2(sha256, 100k) -&gt; aes-gcm.decrypt ok
                         </div>
-                        <div className="text-emerald-400 truncate">
+                        <div className="text-emerald-400 break-words">
                           &gt; auth tag verified · payload released
                         </div>
                       </>
                     ) : status === 'error' ? (
                       <>
-                        <div className="text-rose-400 truncate">
+                        <div className="text-rose-400 break-words">
                           &gt; gcm auth tag mismatch · vault locked (#{attempts})
                         </div>
-                        <div className="text-white/45 truncate">
+                        <div className="text-white/70 break-words">
                           $ check 3-word order: word1-word2-word3
                         </div>
                       </>
                     ) : status === 'decrypting' || status === 'scrambling' ? (
-                      <div className="text-[#E06D43] truncate">
+                      <div className="text-[#E06D43] break-words">
                         $ pbkdf2(sha256, 100k) · verifying auth tag...
                       </div>
                     ) : isTyping || keyInput.length > 0 ? (
-                      <div className="text-[#ECE8E1]/75 truncate">
+                      <div className="text-[#ECE8E1]/75 break-words">
                         $ key buffer [{keyInput.length} chars] · clues {matchedClues}/3 matched
                       </div>
                     ) : (
-                      <div className="text-white/45 truncate">
+                      <div className="text-white/70 break-words">
                         &gt; awaiting 3-word passphrase...
                       </div>
                     )}
@@ -757,14 +757,14 @@ With the help of this decoding key and the parameters above, please derive the A
                       animate={{ opacity: 1, scale: 1 }}
                       className="rounded-2xl bg-emerald-950/35 border border-emerald-500/40 p-3.5 space-y-2.5"
                     >
-                      <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                      <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
                         <span className="inline-flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>
                             Unlocked in {attempts} {attempts === 1 ? 'try' : 'tries'}
                           </span>
                         </span>
-                        <span className="text-white/50">{solveSeconds}s</span>
+                        <span className="text-white/70">{solveSeconds}s</span>
                       </div>
                       <p className="font-mono text-xs sm:text-[13px] font-semibold text-white">
                         &ldquo;{revealedMessage}&rdquo;
@@ -774,7 +774,7 @@ With the help of this decoding key and the parameters above, please derive the A
                         onClick={() =>
                           voucherRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                         }
-                        className="w-full py-2 px-3 rounded-full bg-[#ECE8E1] hover:bg-[#E06D43] text-[#080808] font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-center transition-colors cursor-pointer"
+                        className="w-full py-2 px-3 rounded-full bg-[#ECE8E1] hover:bg-[#E06D43] text-[#080808] font-mono text-xs font-bold uppercase tracking-[0.14em] text-center transition-colors cursor-pointer"
                       >
                         Your Voucher Is Printing ↓
                       </button>
@@ -827,7 +827,7 @@ With the help of this decoding key and the parameters above, please derive the A
                         <motion.p
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-[11px] font-mono text-rose-400 flex items-center gap-1.5 px-1"
+                          className="text-xs font-mono text-rose-400 flex items-center gap-1.5 px-1"
                         >
                           <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                           <span>{errorMessage}</span>
@@ -841,7 +841,7 @@ With the help of this decoding key and the parameters above, please derive the A
                     <button
                       type="button"
                       onClick={() => setShowHint((prev) => !prev)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] hover:bg-[#E06D43] hover:text-[#080808] px-3.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#F2EFE9] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] hover:bg-[#E06D43] hover:text-[#080808] px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#F2EFE9] transition-colors cursor-pointer"
                     >
                       {showHint ? <Unlock className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5 text-[#E06D43]" />}
                       <span>{showHint ? 'Hide Clue Box' : 'Open Clue Box'}</span>
@@ -850,7 +850,7 @@ With the help of this decoding key and the parameters above, please derive the A
                     <button
                       type="button"
                       onClick={() => inputRef.current?.focus()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8E1] hover:bg-[#E06D43] text-[#080808] px-3.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8E1] hover:bg-[#E06D43] text-[#080808] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
                     >
                       <KeyRound className="w-3 h-3" />
                       <span>Enter Key</span>
@@ -867,7 +867,7 @@ With the help of this decoding key and the parameters above, please derive the A
                   exit={{ opacity: 0, y: 8 }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="relative z-20 mt-auto mb-6 inline-flex items-center gap-2 rounded-full bg-[#151413]/90 backdrop-blur-xl border border-white/[0.16] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F2EFE9] shadow-2xl cursor-pointer"
+                  className="relative z-20 mt-auto mb-6 inline-flex items-center gap-2 rounded-full bg-[#151413]/90 backdrop-blur-xl border border-white/[0.16] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#F2EFE9] shadow-2xl cursor-pointer"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-[#E06D43]" />
                   <span>Tap to Unfold iPhone Duo</span>
@@ -912,7 +912,7 @@ With the help of this decoding key and the parameters above, please derive the A
                 <button
                   type="button"
                   onClick={() => setShowHint(false)}
-                  className="text-white/45 hover:text-white cursor-pointer"
+                  className="text-white/70 hover:text-white cursor-pointer"
                 >
                   Close
                 </button>
@@ -920,33 +920,33 @@ With the help of this decoding key and the parameters above, please derive the A
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-2xl bg-[#080808] border border-white/[0.07] space-y-1.5">
-                  <span className="text-[10px] text-[#E06D43] uppercase block">01 · Words</span>
-                  <p className="text-[11px] text-white/75 font-sans">GenProof &rarr; <code className="text-[#E06D43]">PROOF</code></p>
-                  <p className="text-[11px] text-white/75 font-sans">Hackathons &rarr; <code className="text-[#E06D43]">PASSION</code></p>
-                  <p className="text-[11px] text-white/75 font-sans">Silambam &rarr; <code className="text-[#E06D43]">DISCIPLINE</code></p>
+                  <span className="text-xs text-[#E06D43] uppercase block">01 · Words</span>
+                  <p className="text-xs text-white/75 font-sans">GenProof &rarr; <code className="text-[#E06D43]">PROOF</code></p>
+                  <p className="text-xs text-white/75 font-sans">Hackathons &rarr; <code className="text-[#E06D43]">PASSION</code></p>
+                  <p className="text-xs text-white/75 font-sans">Silambam &rarr; <code className="text-[#E06D43]">DISCIPLINE</code></p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#080808] border border-white/[0.07] space-y-1.5">
-                  <span className="text-[10px] text-[#E06D43] uppercase block">02 · Format</span>
-                  <div className="p-2 rounded-lg bg-[#131211] border border-[#E06D43]/30 text-[10.5px] text-[#E06D43] text-center select-all">
+                  <span className="text-xs text-[#E06D43] uppercase block">02 · Format</span>
+                  <div className="p-2 rounded-lg bg-[#131211] border border-[#E06D43]/30 text-xs text-[#E06D43] text-center select-all">
                     PROOF-PASSION-DISCIPLINE
                   </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-[#080808] border border-white/[0.07] space-y-2">
-                  <span className="text-[10px] text-[#E06D43] uppercase flex items-center gap-1">
+                  <span className="text-xs text-[#E06D43] uppercase flex items-center gap-1">
                     <Bot className="w-3 h-3" /> 03 · AI Solver
                   </span>
                   <div className="flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => setShowAiPromptText(!showAiPromptText)}
-                      className="flex-1 py-1.5 rounded-full bg-white/[0.06] text-[10px] text-white/80 cursor-pointer"
+                      className="flex-1 py-1.5 rounded-full bg-white/[0.06] text-xs text-white/80 cursor-pointer"
                     >
                       {showAiPromptText ? 'Hide' : 'Preview'}
                     </button>
                     <button
                       type="button"
                       onClick={handleCopyAiPrompt}
-                      className="flex-1 py-1.5 rounded-full bg-[#ECE8E1] text-[#080808] font-bold text-[10px] cursor-pointer"
+                      className="flex-1 py-1.5 rounded-full bg-[#ECE8E1] text-[#080808] font-bold text-xs cursor-pointer"
                     >
                       {copiedAiPrompt ? 'Copied!' : 'Copy'}
                     </button>
@@ -960,7 +960,7 @@ With the help of this decoding key and the parameters above, please derive the A
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="rounded-xl bg-[#040404] border border-white/[0.08] p-3.5 font-mono text-[10.5px] text-white/75 whitespace-pre-wrap select-all max-h-44 overflow-y-auto"
+                    className="rounded-xl bg-[#040404] border border-white/[0.08] p-3.5 font-mono text-xs text-white/75 whitespace-pre-wrap select-all max-h-44 overflow-y-auto"
                   >
                     {AI_SOLVER_PROMPT}
                   </motion.div>

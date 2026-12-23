@@ -8,22 +8,22 @@ export type Tone = 'dark' | 'light' | 'accent';
 export const TONES: Record<Tone, { card: string; muted: string; faint: string; rule: string; chip: string }> = {
   dark: {
     card: 'bg-[#131211] text-[#F2EFE9] ring-1 ring-inset ring-white/[0.06]',
-    muted: 'text-white/55',
-    faint: 'text-white/35',
+    muted: 'text-white/70',
+    faint: 'text-white/70',
     rule: 'border-white/[0.08]',
     chip: 'bg-white/[0.06] text-white/70',
   },
   light: {
     card: 'bg-[#ECE8E1] text-[#141312]',
-    muted: 'text-black/60',
-    faint: 'text-black/40',
+    muted: 'text-black/75',
+    faint: 'text-black/75',
     rule: 'border-black/[0.1]',
     chip: 'bg-black/[0.07] text-black/70',
   },
   accent: {
     card: 'bg-[#E06D43] text-[#140B07]',
-    muted: 'text-black/65',
-    faint: 'text-black/45',
+    muted: 'text-black/75',
+    faint: 'text-black/75',
     rule: 'border-black/[0.14]',
     chip: 'bg-black/[0.1] text-black/75',
   },

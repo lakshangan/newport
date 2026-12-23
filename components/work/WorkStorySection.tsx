@@ -10,6 +10,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { HiddenClueWord } from '@/components/cipher/HiddenClueWord';
 import { ProjectFields, ProjectShot } from '@/components/projects/ProjectParts';
 import { PROJECTS } from '@/lib/projects';
+import { prefersReducedMotion } from '@/lib/gpu';
 import { cn } from '@/lib/utils';
 import { DepthCard, TONES, type Tone } from '@/components/ui/DepthCard';
 import { SceneGate } from '@/components/3d/SceneGate';
@@ -146,7 +147,7 @@ export const WorkStorySection: React.FC = () => {
     const el = document.getElementById('competitive-milestones');
     if (!el) return;
     const lenis = (window as any).__lenis;
-    if (lenis) lenis.scrollTo(el, { duration: 1.2 });
+    if (lenis) lenis.scrollTo(el, { duration: 1.2, immediate: prefersReducedMotion() });
     else el.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -161,7 +162,7 @@ export const WorkStorySection: React.FC = () => {
     return st.start + (offset / distance) * (st.end - st.start);
   };
 
-  const goToChapter = (id: ChapterId, immediate = false) => {
+  const goToChapter = (id: ChapterId, immediate = prefersReducedMotion()) => {
     const target = scrollPositionFor(id);
     if (target === null) return;
     const lenis = (window as any).__lenis;
@@ -205,7 +206,7 @@ export const WorkStorySection: React.FC = () => {
     const offset = index === 0 ? 0 : gsap.utils.clamp(0, distance, left - gutter);
     const target = st.start + (offset / distance) * (st.end - st.start);
     const lenis = (window as any).__lenis;
-    if (lenis) lenis.scrollTo(target, { duration: 1.4 });
+    if (lenis) lenis.scrollTo(target, { duration: 1.4, immediate: prefersReducedMotion() });
     else window.scrollTo({ top: target, behavior: 'smooth' });
   }, []);
 
@@ -450,7 +451,7 @@ export const WorkStorySection: React.FC = () => {
         >
           {/* ======================= INTRO ======================= */}
           <section className="relative flex h-full w-[58vw] shrink-0 flex-col justify-between pl-[6vw] pr-[4vw] pt-[16vh] pb-[20vh]">
-            <div className="h-reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+            <div className="h-reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-white/70">
               <span className="text-[#E06D43]">(01)</span>
               <span>Overview</span>
             </div>
@@ -468,10 +469,10 @@ export const WorkStorySection: React.FC = () => {
             </h2>
 
             <div className="h-reveal flex items-end justify-between gap-10">
-              <p className="max-w-[34ch] text-[15px] leading-relaxed text-white/55">
+              <p className="max-w-[34ch] text-[15px] leading-relaxed text-white/70">
                 Live web apps, desktop software and Web3 protocols, then the hackathons behind them. Keep scrolling; the page moves sideways.
               </p>
-              <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+              <div className="flex shrink-0 items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-white/70">
                 Scroll
                 <span className="relative flex h-px w-16 overflow-hidden bg-white/15">
                   <span className="absolute inset-y-0 left-0 w-1/2 bg-[#E06D43] animate-[hscroll-hint_1.8s_ease-in-out_infinite]" />
@@ -489,9 +490,9 @@ export const WorkStorySection: React.FC = () => {
             className="flex h-full shrink-0 items-center gap-[1.4vw] pr-[7vw]"
           >
             <section className="relative flex h-full w-[40vw] shrink-0 flex-col justify-between pl-[5vw] pr-[3vw] pt-[16vh] pb-[20vh]">
-              <div className="h-reveal font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+              <div className="h-reveal font-mono text-xs uppercase tracking-[0.2em] text-white/70">
                 <span className="text-[#E06D43]">01</span>
-                <span className="mx-2 text-white/20">/</span>
+                <span className="mx-2 text-white/70">/</span>
                 Featured projects
               </div>
 
@@ -507,7 +508,7 @@ export const WorkStorySection: React.FC = () => {
               </h2>
 
               <div className="h-reveal flex items-end justify-between gap-8">
-                <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/55">
+                <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/70">
                   Every card is <HiddenClueWord word="proof" clueIndex={0} /> of real engineering, from the problem to what I built.
                 </p>
                 <a
@@ -598,7 +599,7 @@ export const WorkStorySection: React.FC = () => {
                 marginTop: '-2vh',
               }}
             >
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">
+              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.18em] text-white/70">
                 <span className="text-[#E06D43]">+ MORE</span>
                 <span>GITHUB</span>
               </div>
@@ -606,7 +607,7 @@ export const WorkStorySection: React.FC = () => {
                 <h3 className="font-display text-4xl uppercase leading-none text-[#F2EFE9]">
                   All other projects
                 </h3>
-                <p className="text-[13.5px] leading-relaxed text-white/55">
+                <p className="text-[13.5px] leading-relaxed text-white/70">
                   Explore my full archive of Web3 protocols, AI tools, experiments, and open-source repositories on GitHub.
                 </p>
               </div>
@@ -637,18 +638,18 @@ export const WorkStorySection: React.FC = () => {
                 <DepthCard
                   key={a.num}
                   tone={toneName}
-                  className="flex flex-col justify-between p-7"
+                  className="flex flex-col justify-between p-6"
                   style={{
                     width: a.lead ? 'clamp(360px, 30vw, 500px)' : 'clamp(300px, 23vw, 380px)',
-                    height: 'min(58vh, 560px)',
-                    marginTop: i % 2 ? '5vh' : '-5vh',
+                    height: 'max(510px, min(60vh, 580px))',
+                    marginTop: i % 2 ? '3vh' : '-3vh',
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={cn('rounded-full px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.16em]', t.chip)}>
+                    <span className={cn('rounded-full px-3 py-1 font-mono text-xs uppercase tracking-[0.16em]', t.chip)}>
                       {a.tag}
                     </span>
-                    <span className={cn('font-mono text-[11px] tabular-nums', t.faint)}>
+                    <span className={cn('font-mono text-xs tabular-nums', t.faint)}>
                       {a.num} / {String(ACCOLADES.length).padStart(2, '0')}
                     </span>
                   </div>
@@ -657,7 +658,7 @@ export const WorkStorySection: React.FC = () => {
                     <div
                       className={cn(
                         'font-display uppercase leading-[0.8] tracking-[-0.01em] transition-colors duration-500',
-                        a.stat.length > 4 ? 'text-[clamp(72px,12vh,140px)]' : 'text-[clamp(88px,16vh,180px)]',
+                        a.stat.length > 6 ? 'text-[clamp(52px,8vh,92px)]' : a.stat.length > 4 ? 'text-[clamp(72px,12vh,140px)]' : 'text-[clamp(88px,16vh,180px)]',
                         toneName === 'dark' && 'group-hover/card:text-[#E06D43]'
                       )}
                     >
@@ -669,7 +670,7 @@ export const WorkStorySection: React.FC = () => {
                   <div className={cn('space-y-2.5 border-t pt-5', t.rule)}>
                     <h3 className="text-[18px] font-semibold leading-snug tracking-[-0.01em]">{a.title}</h3>
                     <p className={cn('text-[13.5px] leading-relaxed', t.muted)}>{a.body}</p>
-                    <div className={cn('pt-1 font-mono text-[10.5px] uppercase tracking-[0.16em]', t.faint)}>{a.meta}</div>
+                    <div className={cn('pt-1 font-mono text-xs uppercase tracking-[0.16em]', t.faint)}>{a.meta}</div>
                   </div>
                 </DepthCard>
               );
@@ -678,7 +679,7 @@ export const WorkStorySection: React.FC = () => {
 
           {/* ======================= OUTRO ======================= */}
           <section id="about-next" className="relative flex h-full w-[46vw] shrink-0 flex-col items-start justify-center border-l border-white/[0.08] pl-[6vw] pr-[6vw]">
-            <div className="h-reveal mb-6 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">
+            <div className="h-reveal mb-6 font-mono text-xs uppercase tracking-[0.2em] text-white/70">
               Up next
             </div>
             <button
@@ -716,10 +717,10 @@ export const WorkStorySection: React.FC = () => {
               onSelectItem={goToRailItem}
               className="pointer-events-auto text-[12.5px]"
             />
-            <div className="mb-1 flex shrink-0 items-center gap-2 font-mono text-[11px] tabular-nums tracking-[0.18em] text-white/45">
+            <div className="mb-1 flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums tracking-[0.18em] text-white/70">
               <span ref={percentRef}>00</span>
-              <span className="text-white/20">%</span>
-              <ArrowRight className="ml-1 h-3.5 w-3.5 text-white/30" />
+              <span className="text-white/70">%</span>
+              <ArrowRight className="ml-1 h-3.5 w-3.5 text-white/70" />
             </div>
           </div>
 

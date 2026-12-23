@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '@/lib/gpu';
 import { SECTIONS, type SectionId } from '@/lib/sections';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Copy, Mail, ArrowDownRight } from 'lucide-react';
@@ -35,12 +36,13 @@ export const Navbar: React.FC = () => {
   const connectRef = useRef<HTMLDivElement>(null);
 
   const smoothScrollTo = (target: number | HTMLElement) => {
+    const immediate = prefersReducedMotion();
     if (typeof window !== 'undefined' && (window as any).__lenis) {
-      (window as any).__lenis.scrollTo(target, { duration: 1.05 });
+      (window as any).__lenis.scrollTo(target, { duration: 1.05, immediate });
     } else if (typeof target === 'number') {
-      window.scrollTo({ top: target, behavior: 'smooth' });
+      window.scrollTo({ top: target, behavior: immediate ? 'auto' : 'smooth' });
     } else {
-      target.scrollIntoView({ behavior: 'smooth' });
+      target.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' });
     }
   };
 
@@ -61,13 +63,15 @@ export const Navbar: React.FC = () => {
   };
 
   /** Projects and wins sit inside the horizontal strip, which knows where its chapters are. */
-  const goToSection = (id: SectionId, immediate = false) => {
+  const goToSection = (id: SectionId, immediate = prefersReducedMotion()) => {
     const storyGoTo = (window as any).__storyGoTo;
     if ((id === 'projects' || id === 'wins') && storyGoTo) return storyGoTo(id, immediate);
     const el = getVisibleElementById(id);
     if (!el) return;
-    if (immediate) (window as any).__lenis?.scrollTo(el, { immediate: true });
-    else smoothScrollTo(el);
+    // The About text lights up while its tall block scrolls by: land where it is fully lit
+    const target = id === 'about' ? window.scrollY + (el.firstElementChild ?? el).getBoundingClientRect().bottom - window.innerHeight : el;
+    if (immediate) (window as any).__lenis?.scrollTo(target, { immediate: true });
+    else smoothScrollTo(target);
   };
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: SectionId) => {
@@ -302,7 +306,7 @@ export const Navbar: React.FC = () => {
               />
             )}
             <span
-              className={`text-[10px] transition-transform duration-300 ${
+              className={`text-xs transition-transform duration-300 ${
                 connectOpen
                   ? 'rotate-45 text-[#080808]'
                   : 'text-[#FFA266] group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
@@ -322,10 +326,10 @@ export const Navbar: React.FC = () => {
                 className="absolute right-0 top-full mt-3 w-72 rounded-2xl bg-[#0e0d0c]/95 border border-white/15 p-3 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.9)] backdrop-blur-2xl z-50 origin-top-right"
               >
                 <div className="px-2 py-1.5 mb-2 border-b border-white/[0.08] flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                  <span className="font-mono text-xs uppercase tracking-[0.18em] text-white/70">
                     Quick Connect
                   </span>
-                  <span className="font-mono text-[10px] text-[#E06D43]">Available</span>
+                  <span className="font-mono text-xs text-[#E06D43]">Available</span>
                 </div>
 
                 <div className="space-y-1">
@@ -337,14 +341,14 @@ export const Navbar: React.FC = () => {
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-transparent hover:border-white/10 text-left transition-colors cursor-pointer group"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-[11px] font-medium text-[#F2EFE9] truncate">
+                      <div className="font-mono text-xs font-medium text-[#F2EFE9] break-all">
                         {PORTFOLIO_DATA.personal.email}
                       </div>
-                      <div className="font-mono text-[10px] text-white/45">
+                      <div className="font-mono text-xs text-white/70">
                         {copiedEmail ? 'Copied to clipboard' : 'Copy email address'}
                       </div>
                     </div>
-                    <span className="ml-2 shrink-0 text-white/60 group-hover:text-[#E06D43] transition-colors">
+                    <span className="ml-2 shrink-0 text-white/70 group-hover:text-[#E06D43] transition-colors">
                       {copiedEmail ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                     </span>
                   </motion.button>
@@ -359,7 +363,7 @@ export const Navbar: React.FC = () => {
                       <Mail className="w-3.5 h-3.5 text-[#E06D43]" />
                       Open mail app
                     </span>
-                    <span className="text-white/40 text-[11px]">↗</span>
+                    <span className="text-white/70 text-xs">↗</span>
                   </motion.a>
 
                   <motion.a

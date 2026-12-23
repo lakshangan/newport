@@ -216,3 +216,19 @@ body {
   0% { transform: translateX(-100%); }
   60%, 100% { transform: translateX(200%); }
 }
+
+/* Keyboard focus: one visible ring everywhere */
+:where(a, button, input, textarea, [tabindex], [role='button']):focus-visible {
+  outline: 2px solid #ffa266;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
