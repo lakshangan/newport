@@ -1,12 +1,9 @@
-import type { Metadata } from 'next';
-import TransmissionHero from '@/components/hero/TransmissionHero';
+'use client';
 
-/** The hero on its own, for trying things out. It repeats the home page, so search engines skip it. */
-export const metadata: Metadata = {
-  title: 'Transmission | Lakshan Ganesan',
-  robots: { index: false },
-};
+import React from 'react';
+import TransmissionHero from '@/components/hero/TransmissionHero';
 
 export default function TransmissionPage() {
   return <TransmissionHero />;
 }
+

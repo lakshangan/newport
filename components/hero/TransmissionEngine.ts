@@ -215,18 +215,6 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-/** Fewer than 10 frames a second over this many frames means the GPU can't cope. */
-const SLOW_FRAMES = 15;
-const SLOW_MS = SLOW_FRAMES * 100;
-
-export interface EngineOptions {
-  font: string;
-  quality: 'low' | 'high';
-  onPortrait?: () => void;
-  /** Called once if the scene can't hold a usable frame rate; the caller should dispose it. */
-  onTooSlow?: () => void;
-}
-
 /** While the blocks are in flight the portrait on them is frozen; it goes live again here. */
 const LIVE_FROM = 0.74;
 
@@ -243,8 +231,6 @@ export class TransmissionEngine {
   private atlas: THREE.CanvasTexture | null = null;
   private portraitTexture: THREE.Texture | null = null;
   private raf = 0;
-  private slowFrames = 0;
-  private slowSince = 0;
   private running = false;
   private start = performance.now();
   private last = performance.now();
@@ -277,7 +263,7 @@ export class TransmissionEngine {
   private autoYaw = 0;
   stats: EngineStats = { fps: 60, scale: 0.6, cell: 16 };
 
-  constructor(canvas: HTMLCanvasElement, private opts: EngineOptions) {
+  constructor(private canvas: HTMLCanvasElement, opts: { font: string; onPortrait?: () => void }) {
     this.font = opts.font;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -381,8 +367,8 @@ export class TransmissionEngine {
   resize(w: number, h: number) {
     this.w = Math.max(1, w);
     this.h = Math.max(1, h);
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.opts.quality === 'low' ? 1 : 1.5);
-    this.maxScale = this.dpr;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.maxScale = Math.min(this.dpr, 1.5);
     this.scale = this.maxScale;
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(this.w, this.h, false);
@@ -446,7 +432,7 @@ export class TransmissionEngine {
         Math.floor(this.h * this.dpr),
         { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false },
       );
-      this.assembly = new PortraitAssembly(this.frameRT.texture, this.opts.quality);
+      this.assembly = new PortraitAssembly(this.frameRT.texture);
       this.frameStale = true;
     } else if (v >= 1) {
       this.disposeIntro();
@@ -551,21 +537,8 @@ export class TransmissionEngine {
     this.dirty = false;
   }
 
-  private tooSlow(now: number) {
-    if (this.slowFrames++ === 0) this.slowSince = now;
-    if (this.slowFrames <= SLOW_FRAMES) return false;
-    const slow = now - this.slowSince > SLOW_MS;
-    this.slowFrames = 0;
-    return slow;
-  }
-
   private loop = (now: number) => {
     if (!this.running) return;
-    if (this.tooSlow(now)) {
-      this.pause();
-      this.opts.onTooSlow?.();
-      return;
-    }
     const settling = Math.abs(this.pointer.r - this.state.lensR) > 0.5 || this.ring.amp > 0.01;
     // Behind the preloader: draw once to warm up the shaders, then leave the GPU alone
     const waiting = !!this.assembly && this.intro === 0 && !this.frameStale;
@@ -577,7 +550,6 @@ export class TransmissionEngine {
   play() {
     if (this.running) return;
     this.running = true;
-    this.slowFrames = 0;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
   }

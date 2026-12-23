@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef } from 'react';
-import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -174,22 +173,21 @@ export function StaggeredGrid({
                 className="grid__item m-0 relative z-10 [perspective:800px] group cursor-pointer aspect-[3/4] w-full"
               >
                 <div className="grid__item-img w-full h-full [backface-visibility:hidden] rounded-xl overflow-hidden shadow-sm border border-zinc-800 bg-zinc-950 flex items-center justify-center transition-all duration-500 ease-out group-hover:scale-105 group-hover:shadow-xl group-hover:border-[#C75B32]/60">
-                  <Image
+                  <img
                     src={item.src}
                     alt={item.title || `Gallery shot ${i}`}
-                    className="object-cover opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105"
-                    fill
-                    sizes="(max-width: 1024px) 25vw, 15vw"
+                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105"
+                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-2.5 sm:p-3 pointer-events-none">
                     {item.title && (
-                      <span className="text-xs font-mono font-bold text-white tracking-tight drop-shadow mb-0.5">
+                      <span className="text-[10px] sm:text-xs font-mono font-bold text-white tracking-tight line-clamp-1 drop-shadow mb-0.5">
                         {item.title}
                       </span>
                     )}
                     <AsciiGlitchRipple
                       as="span"
-                      className="text-xs font-mono text-[#E06D43] font-semibold tracking-wider uppercase drop-shadow"
+                      className="text-[8px] sm:text-[9px] font-mono text-[#C75B32] font-semibold tracking-wider uppercase drop-shadow"
                       dur={800}
                     >
                       {item.subtitle || 'PROOF_OF_WORK'}

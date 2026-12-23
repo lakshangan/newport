@@ -12,17 +12,17 @@ export const ExperienceSection: React.FC = () => {
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-3">
-              <span className="px-2.5 py-0.5 bg-[#C75B32] text-white text-xs font-mono font-bold uppercase rounded">
+              <span className="px-2.5 py-0.5 bg-[#C75B32] text-white text-[10px] font-mono font-bold uppercase rounded">
                 CURRENT ROLE
               </span>
-              <span className="text-xs font-mono text-white/70">
+              <span className="text-xs font-mono text-white/50">
                 OpenLedger // Web3 &amp; AI
               </span>
             </div>
             <h4 className="text-2xl sm:text-4xl font-extrabold font-display text-white uppercase">
               Technical Research Analyst
             </h4>
-            <p className="text-[#E06D43] text-xs sm:text-sm font-mono">
+            <p className="text-[#C75B32] text-xs sm:text-sm font-mono">
               OpenLedger · Web3 Research / AI Data Pipelines / Protocol Strategy
             </p>
           </div>
@@ -39,17 +39,17 @@ export const ExperienceSection: React.FC = () => {
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-3">
-              <span className="px-2.5 py-0.5 bg-[#f39c12] text-white text-xs font-mono font-bold uppercase rounded">
+              <span className="px-2.5 py-0.5 bg-[#f39c12] text-white text-[10px] font-mono font-bold uppercase rounded">
                 CAMPUS AMBASSADOR
               </span>
-              <span className="text-xs font-mono text-white/70">
+              <span className="text-xs font-mono text-white/50">
                 MyGov India · Ministry of Electronics &amp; IT
               </span>
             </div>
             <h4 className="text-2xl sm:text-4xl font-extrabold font-display text-white uppercase">
               MyGov India · Campus Ambassador
             </h4>
-            <p className="text-[#E06D43] text-xs sm:text-sm font-mono">
+            <p className="text-[#C75B32] text-xs sm:text-sm font-mono">
               Government of India/ Campus Leadership
             </p>
           </div>
@@ -80,17 +80,17 @@ export const ExperienceSection: React.FC = () => {
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-3">
-              <span className="px-2.5 py-0.5 bg-[#6c5ce7] text-white text-xs font-mono font-bold uppercase rounded">
+              <span className="px-2.5 py-0.5 bg-[#6c5ce7] text-white text-[10px] font-mono font-bold uppercase rounded">
                 BLOCKCHAIN INTERN
               </span>
-              <span className="text-xs font-mono text-white/70">
+              <span className="text-xs font-mono text-white/50">
                 Vodafone Idea Foundation
               </span>
             </div>
             <h4 className="text-2xl sm:text-4xl font-extrabold font-display text-white uppercase">
               Vodafone Idea Foundation · Blockchain Engineering
             </h4>
-            <p className="text-[#E06D43] text-xs sm:text-sm font-mono">
+            <p className="text-[#C75B32] text-xs sm:text-sm font-mono">
               Distributed Systems / Enterprise Ledger / Smart Contracts
             </p>
           </div>
@@ -121,17 +121,17 @@ export const ExperienceSection: React.FC = () => {
         <div className="space-y-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-3">
-              <span className="px-2.5 py-0.5 bg-gray-700 text-white text-xs font-mono font-bold uppercase rounded">
+              <span className="px-2.5 py-0.5 bg-gray-700 text-white text-[10px] font-mono font-bold uppercase rounded">
                 SYSTEM ANALYST
               </span>
-              <span className="text-xs font-mono text-white/70">
+              <span className="text-xs font-mono text-white/50">
                 FAMS Software Consultancy
               </span>
             </div>
             <h4 className="text-2xl sm:text-4xl font-extrabold font-display text-white uppercase">
               FAMS Software Consultancy · SAP Basis System Analyst
             </h4>
-            <p className="text-[#E06D43] text-xs sm:text-sm font-mono">
+            <p className="text-[#C75B32] text-xs sm:text-sm font-mono">
               Enterprise Infrastructure / Database Performance Tuning
             </p>
           </div>

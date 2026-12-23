@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const WORD_ITEMS = [
-  { text: "code.", color: "text-[#E06D43]" },
+  { text: "code.", color: "text-[#C75B32]" },
   { text: "build.", color: "text-[#E88053]" },
   { text: "learn.", color: "text-[#C084FC]" },
   { text: "ship.", color: "text-[#FF6B35]" },

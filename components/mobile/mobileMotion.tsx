@@ -24,6 +24,39 @@ export const cardReveal = (column: -1 | 0 | 1 = 0, delay = 0) => ({
   viewport: { once: true, margin: '0px 0px -8% 0px' },
 });
 
+/** Left card first, right card a beat later. */
+export const gridReveal = (index: number) => cardReveal(index % 2 ? 1 : -1, index % 2 ? 0.09 : 0);
+
+/** The hero name: letters flip up one after another once `play` is true. */
+export const FlipName: React.FC<{ text: string; play: boolean; className?: string }> = ({ text, play, className }) => {
+  let index = 0;
+  return (
+    <h1 aria-label={text} className={className}>
+      {text.split(' ').map((word, w) => (
+        <React.Fragment key={w}>
+          {w > 0 && ' '}
+          <span aria-hidden="true" className="inline-block whitespace-nowrap">
+            {Array.from(word, (char) => {
+              const i = index++;
+              return (
+                <motion.span
+                  key={i}
+                  className="inline-block origin-bottom"
+                  initial={{ opacity: 0, y: 34, rotateX: -95, transformPerspective: 600 }}
+                  animate={play ? { opacity: 1, y: 0, rotateX: 0, transformPerspective: 600 } : undefined}
+                  transition={{ ...LANDING, stiffness: 210, delay: i * 0.032 }}
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
+          </span>
+        </React.Fragment>
+      ))}
+    </h1>
+  );
+};
+
 /** Counts up the first time it is seen. Server and no-motion visitors get the final value. */
 export const CountUp: React.FC<{ to: number; suffix?: string }> = ({ to, suffix = '' }) => {
   const ref = useRef<HTMLSpanElement>(null);

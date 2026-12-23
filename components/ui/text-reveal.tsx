@@ -6,7 +6,6 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/utils";
-import { SceneGate } from "@/components/3d/SceneGate";
 
 const FloatingAiLogosScene = dynamic(
   () => import("@/components/3d/FloatingAiLogosScene").then((m) => m.FloatingAiLogosScene),
@@ -105,9 +104,7 @@ export const TextRevealByWord: FC<TextRevealByWordProps> = ({
       <div className="sticky top-0 w-full h-screen min-h-screen flex items-center justify-center bg-[#080808] select-none px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-12 sm:pb-16 overflow-hidden">
         {/* 3D Sculpted AI Mascot Logos (Behind & Around Perimeter) */}
         <div ref={backdropRef} className="pointer-events-none absolute inset-0 z-0">
-          <SceneGate decorative className="absolute inset-0 hidden md:block opacity-90">
-            {(scene) => <FloatingAiLogosScene {...scene} />}
-          </SceneGate>
+          <FloatingAiLogosScene />
         </div>
 
         {/* Center Text Block (Always Above z-10) */}

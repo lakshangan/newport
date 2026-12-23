@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { useInView } from '@/hooks/useInView';
+import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
 
 interface IphoneDuoModelProps {
   isOpen: boolean;
@@ -83,10 +85,14 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
   );
 }
 
-/** Always animates while active: with reduced motion the fold is still something the visitor asked for. */
-export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean; active: boolean }> = ({ isOpen, active }) => (
-      <Canvas
-        frameloop={active ? 'always' : 'never'}
+export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) => {
+  const { ref, inView } = useInView<HTMLDivElement>('300px');
+  const mountCanvas = useDeferredCanvas(2);
+
+  return (
+    <div ref={ref} className="w-full h-full">
+      {mountCanvas && <Canvas
+        frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.6], fov: 38 }}
         gl={{
           alpha: true,
@@ -95,7 +101,7 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean; active: boolean }> 
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,
         }}
-        dpr={[1, 1.5]}
+        dpr={[1, 2]}
       >
         {/* Local procedural studio environment (no external HDR fetch) for smooth titanium frame highlights */}
         <Environment resolution={256} frames={1}>
@@ -142,5 +148,9 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean; active: boolean }> 
         <Suspense fallback={null}>
           <IphoneDuoModel isOpen={isOpen} />
         </Suspense>
-      </Canvas>
-);
+      </Canvas>}
+    </div>
+  );
+};
+
+useGLTF.preload('/models/apple_iphone_duo_fold_star_white.glb');

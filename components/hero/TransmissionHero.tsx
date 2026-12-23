@@ -5,17 +5,17 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import TechText from '@/components/ui/TechText';
-import type { GlyphSet, TransmissionEngine } from './TransmissionEngine';
-import { HeroBio, HeroName, HeroPortrait } from './HeroParts';
-import { getGpuTier, whenIdle } from '@/lib/gpu';
-import { onHeroReady, onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
+import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
+import { GLYPH_SETS, TransmissionEngine, type GlyphSet } from './TransmissionEngine';
+import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
+import './transmission.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace';
-const SETS: GlyphSet[] = ['ascii', 'binary', 'blocks'];
+const SETS = Object.keys(GLYPH_SETS) as GlyphSet[];
 
-/** Seconds for the portrait to fly in and assemble. Starts once the engine has drawn its first frame. */
+/** Seconds for the portrait to fly in and assemble. Starts as the preloader's aperture opens. */
 const INTRO_DURATION = 2.9;
 
 const smooth = (a: number, b: number, v: number) => {
@@ -47,7 +47,7 @@ export default function TransmissionHero() {
   const introRef = useRef(0);
   const reduced = usePrefersReducedMotion();
 
-  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [glyphs, setGlyphs] = useState<GlyphSet>('ascii');
 
   /* ------------------------------------------------------------ engine */
@@ -62,37 +62,20 @@ export default function TransmissionHero() {
     let inView = true;
     const onVis = () => (document.hidden || !inView ? engine?.pause() : engine?.play());
 
-    // The photo is already on screen, so giving up just means leaving it there
-    const showFallback = (reason?: unknown) => {
-      if (disposed) return;
-      if (reason) console.warn('[transmission] showing the photo instead of 3D', reason);
-      engine?.dispose();
-      engine = null;
-      engineRef.current = null;
-      setStatus('fallback');
-      setHeroSettled(true);
-    };
+    const fontCheck =
+      typeof document !== 'undefined' && document.fonts
+        ? document.fonts.load(`500 50px ${MONO}`)
+        : Promise.resolve();
 
-    const start = async () => {
-      const tier = reduced ? 'none' : getGpuTier();
-      if (tier === 'none') return showFallback();
+    Promise.race([fontCheck, new Promise((r) => setTimeout(r, 2000))]).then(() => {
+      if (disposed) return;
       try {
-        const [{ TransmissionEngine }] = await Promise.all([
-          import('./TransmissionEngine'),
-          Promise.race([
-            document.fonts?.load(`500 50px ${MONO}`),
-            new Promise((r) => setTimeout(r, 2000)),
-          ]),
-        ]);
-        if (disposed) return;
-        engine = new TransmissionEngine(canvas, {
-          font: MONO,
-          quality: tier,
-          onPortrait: () => !disposed && setHeroReady(true),
-          onTooSlow: () => showFallback('frame rate too low'),
-        });
+        engine = new TransmissionEngine(canvas, { font: MONO, onPortrait: () => !disposed && setHeroReady(true) });
       } catch (err) {
-        return showFallback(err);
+        console.warn('[transmission] WebGL unavailable', err);
+        setStatus('failed');
+        setHeroReady(true); // nothing to wait for; don't hold the preloader
+        return;
       }
       engineRef.current = engine;
       engine.resize(stage.clientWidth, stage.clientHeight);
@@ -106,20 +89,17 @@ export default function TransmissionHero() {
       if (trackRef.current) io.observe(trackRef.current);
       document.addEventListener('visibilitychange', onVis);
       canvas.addEventListener('webglcontextlost', onLost);
-      onVis();
+      engine.play();
       setStatus('ready');
-    };
-    // Text and photo first, three.js afterwards
-    const cancelStart = whenIdle(start);
+    });
 
     const onLost = (e: Event) => {
       e.preventDefault();
-      showFallback('context lost');
+      setStatus('failed');
     };
 
     return () => {
       disposed = true;
-      cancelStart();
       setHeroReady(false);
       ro?.disconnect();
       io?.disconnect();
@@ -128,7 +108,11 @@ export default function TransmissionHero() {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, [reduced]);
+  }, []);
+
+  useEffect(() => {
+    engineRef.current?.setStatic(reduced);
+  }, [reduced, status]);
 
   useEffect(() => {
     engineRef.current?.setGlyphs(glyphs);
@@ -230,20 +214,19 @@ export default function TransmissionHero() {
       let intro: gsap.core.Timeline | null = null;
       if (!reduced) {
         const fly = { p: 0 };
+        // Panels swing out of the same depth the portrait arrives from
+        const panel = { opacity: 0, z: -420, y: 40, transformPerspective: 900, duration: 1.3 };
         intro = gsap
           .timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => setHeroSettled(true) })
           .to(fly, { p: 1, duration: INTRO_DURATION, ease: 'none', onUpdate: () => setIntro(fly.p) }, 0)
           .call(() => engineRef.current?.landingPulse(), undefined, INTRO_DURATION * 0.8)
+          .from('.tx-name-panel-left', { ...panel, rotationY: 38 }, INTRO_DURATION * 0.68)
+          .from('.tx-bio-panel', { ...panel, rotationY: -38 }, INTRO_DURATION * 0.73)
           .from('.tx-dock, .tx-hint', { opacity: 0, duration: 0.8 }, INTRO_DURATION * 0.8)
           .from('.tx-dock button', { opacity: 0, duration: 1.2, stagger: 0.08 }, INTRO_DURATION * 0.8);
-        let offPlay = () => {};
-        const offReady = onHeroReady(() => {
-          offPlay = onHeroReveal(() => intro?.play());
-        });
-        offReveal = () => {
-          offReady();
-          offPlay();
-        };
+        offReveal = onHeroReveal(() => intro?.play());
+      } else {
+        offReveal = onHeroReveal(() => setHeroSettled(true));
       }
 
       const story = { p: 0 };
@@ -324,39 +307,68 @@ export default function TransmissionHero() {
   };
 
   return (
-    <div className="tx-root" data-status={status}>
+    <main className="tx-root" data-status={status}>
       <section ref={trackRef} className="tx-track" aria-label="Transmission — Lakshan Ganesan rendered as live code">
         <div ref={stageRef} className="tx-stage">
-          <HeroPortrait />
           <canvas ref={canvasRef} className="tx-canvas" aria-hidden="true" />
 
-          {/* Bottom left: the interactive wordmark */}
-          <HeroName>
-            <TechText
-              text="LAKSHAN G"
-              fontWeight={400}
-              fontSize={86}
-              letterSpacing={0.04}
-              align="left"
-              reveal="letter"
-              dashLength={4}
-              dashGap={2}
-              specks={16}
-              intro="none"
-              clickKick={true}
-              draggable={true}
-              guides={false}
-              sweep={false}
-              labels={false}
-              color="#F5F5F7"
-              accentColor="#FFA266"
-              fontFamily="'Bebas Neue', var(--font-display), sans-serif"
-              className="font-display"
-            />
-          </HeroName>
+          {/* Left Down: Developer Name with React Bits TechText wordmark */}
+          <div className="tx-name-panel-left" aria-label="Lakshan Ganesan">
 
-          {/* Bottom right: bio card with contact and resume */}
-          <HeroBio />
+            <div className="tx-techtext-container">
+              <TechText
+                text="LAKSHAN G"
+                fontWeight={400}
+                fontSize={86}
+                letterSpacing={0.04}
+                align="left"
+                reveal="letter"
+                dashLength={4}
+                dashGap={2}
+                specks={16}
+                intro="none"
+                clickKick={true}
+                draggable={true}
+                guides={false}
+                sweep={false}
+                labels={false}
+                color="#F5F5F7"
+                accentColor="#FFA266"
+                fontFamily="'Bebas Neue', var(--font-display), sans-serif"
+                className="font-display"
+              />
+            </div>
+            <div className="tx-name-meta">
+              <span>FULL STACK DEVELOPER • AI &amp; WEB3</span>
+
+            </div>
+          </div>
+
+          {/* Right Down: Impactful Architectural Bio Card */}
+          <div className="tx-bio-panel" role="region" aria-label="About summary">
+            {/* Ambient Background Radial Glow */}
+            <div className="tx-bio-spotlight" aria-hidden="true" />
+
+            {/* Header: Section Eyebrow */}
+            <div className="tx-bio-header">
+              <span className="tx-bio-tag">ABOUT</span>
+              <span className="tx-bio-dot" aria-hidden="true" />
+            </div>
+
+            {/* Bio Copy */}
+            <p className="tx-bio-text">
+              I build full-stack web apps, AI tools, and Web3 products—focused on fast interfaces, clean architecture, and things people actually enjoy using.
+            </p>
+
+            {/* Hairline Technical Divider */}
+            <div className="tx-bio-divider" aria-hidden="true" />
+
+            {/* Footer: Resume CTA + Location/Year */}
+            <div className="tx-bio-footer">
+              <ResumeDownloadButton variant="hero" />
+
+            </div>
+          </div>
 
           {/* Center Scroll Hint */}
           <div className="tx-hint" aria-hidden="true">
@@ -390,15 +402,15 @@ export default function TransmissionHero() {
             </p>
             <div className="tx-final__actions">
               <a
-                href="#projects"
+                href="#about"
                 className="tx-final__btn tx-final__btn--primary"
                 onClick={(e) => {
                   e.preventDefault();
-                  const work = document.getElementById('projects');
-                  if (work) {
+                  const about = document.getElementById('about');
+                  if (about) {
                     const lenis = (window as any).__lenis;
-                    if (lenis) lenis.scrollTo(work, { duration: 1.2 });
-                    else work.scrollIntoView({ behavior: 'smooth' });
+                    if (lenis) lenis.scrollTo(about, { duration: 1.2 });
+                    else about.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
               >
@@ -409,8 +421,14 @@ export default function TransmissionHero() {
               </button>
             </div>
           </div>
+
+          {status === 'loading' && (
+            <div className="tx-loader" role="status">
+              Tuning in…
+            </div>
+          )}
         </div>
       </section>
-    </div>
+    </main>
   );
 }

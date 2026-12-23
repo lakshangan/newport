@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Bebas_Neue, Inter, JetBrains_Mono, Playfair_Display } from 'next/font/google';
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, TWITTER_CREATOR } from '@/lib/site';
 import './globals.css';
 
 const bebas = Bebas_Neue({
@@ -29,9 +28,10 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
+  metadataBase: new URL('https://lakshan-dev.vercel.app'),
+  title: 'Lakshan Ganesan | Full Stack Developer (AI & Blockchain)',
+  description:
+    'Portfolio of Lakshan Ganesan. Full Stack Developer engineering scalable web applications, artificial intelligence systems, and blockchain protocols.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -57,20 +57,20 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Lakshan Ganesan' }],
   openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    url: SITE_URL,
-    siteName: SITE_NAME,
+    title: 'Lakshan Ganesan | Full Stack Developer (AI & Blockchain)',
+    description:
+      'Portfolio of Lakshan Ganesan. Full Stack Developer engineering scalable web applications, AI systems, and blockchain protocols.',
+    url: 'https://lakshan-dev.vercel.app',
+    siteName: 'Lakshan Ganesan Portfolio',
     locale: 'en_US',
     type: 'website',
-    images: [OG_IMAGE],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    creator: TWITTER_CREATOR,
-    images: [OG_IMAGE],
+    card: 'summary',
+    title: 'Lakshan Ganesan | Full Stack Developer (AI & Blockchain)',
+    description:
+      'Portfolio of Lakshan Ganesan. Full Stack Developer engineering scalable web applications, AI systems, and blockchain protocols.',
+    creator: '@lakshangan',
   },
 };
 
@@ -85,10 +85,6 @@ export default function RootLayout({
         {/* Subtle Film Grain Noise Overlay */}
         <div className="grain-overlay" />
         {children}
-        {/* Reveal animations start hidden; without JavaScript they would stay that way */}
-        <noscript>
-          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
       </body>
     </html>
   );

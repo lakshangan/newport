@@ -503,7 +503,7 @@ const RailToc = ({
                   "rounded-md leading-5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20",
                   isActive
                     ? "font-medium text-[#F2EFE9]"
-                    : "text-white/70 hover:text-white/80",
+                    : "text-white/45 hover:text-white/80",
                 )}
                 style={
                   horizontal

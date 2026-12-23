@@ -38,11 +38,11 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
       className="w-full bg-[#080808] font-sans md:px-10"
       ref={containerRef}
     >
-      <div className="max-w-7xl mx-auto pt-28 pb-16 px-4 md:px-8 lg:px-10 space-y-4 border-b border-white/10 mb-12">
+      <div className="max-w-7xl mx-auto py-16 px-4 md:px-8 lg:px-10 space-y-4 border-b border-white/10 mb-12">
         <h2 className="text-4xl md:text-7xl font-extrabold font-display uppercase tracking-tight text-white max-w-4xl">
           Changelog from my journey
         </h2>
-        <p className="text-white/70 text-sm md:text-base max-w-xl font-light">
+        <p className="text-white/60 text-sm md:text-base max-w-xl font-light">
           Roles across full-stack software engineering, AI systems, Web3 technical research, and enterprise infrastructure.
         </p>
       </div>

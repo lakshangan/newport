@@ -24,8 +24,18 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
     };
   }, []);
 
-  // The browser does the download; this only animates the label
-  const handleDownload = () => {
+  const handleDownload = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (state === 'downloading') return;
+
+    const link = document.createElement('a');
+    link.href = '/Lakshan_Resume.pdf';
+    link.download = 'Lakshan_Resume.pdf';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
 
@@ -39,7 +49,7 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
   const isMobile = variant === 'mobile';
 
   const sizeClasses = isHero
-    ? 'px-3.5 py-1.5 text-xs font-mono tracking-wider rounded-full'
+    ? 'px-3.5 py-1.5 text-[11px] font-mono tracking-wider rounded-full'
     : isMobile
     ? 'flex-1 py-2.5 px-4 text-xs font-medium tracking-tight rounded-full justify-center'
     : 'px-5 py-3 text-xs sm:text-sm font-mono tracking-wider rounded-full';
@@ -61,14 +71,13 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
       : 'Download Resume';
 
   return (
-    <motion.a
-      href="/Lakshan_Resume.pdf"
-      download="Lakshan_Resume.pdf"
+    <motion.button
+      type="button"
       onClick={handleDownload}
       whileHover={{ y: -1 }}
       whileTap={{ scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-      aria-label={`${label} (Lakshan Ganesan, PDF)`}
+      aria-label="Download Lakshan Ganesan Resume PDF"
       data-cursor="RESUME"
       className={`group relative inline-flex items-center gap-2 overflow-hidden border transition-colors duration-300 select-none cursor-pointer backdrop-blur-md ${sizeClasses} ${stateClasses} ${className}`}
     >
@@ -99,7 +108,7 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
       <span className="relative z-10 whitespace-nowrap font-semibold transition-opacity duration-200">
         {label}
       </span>
-    </motion.a>
+    </motion.button>
   );
 };
 
