@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ProjectShot, Todo } from '@/components/projects/ProjectParts';
 import { CASE_STUDIES, getCaseStudy } from '@/lib/projects';
+import { OG_IMAGE, SITE_NAME, TWITTER_CREATOR } from '@/lib/site';
 
 type Props = { params: { slug: string } };
 
@@ -13,7 +14,16 @@ export const generateStaticParams = () => CASE_STUDIES.map(({ slug }) => ({ slug
 export function generateMetadata({ params }: Props): Metadata {
   const project = getCaseStudy(params.slug);
   if (!project) return {};
-  return { title: `${project.title} case study | Lakshan Ganesan`, description: project.tagline };
+  const title = `${project.title} case study | Lakshan Ganesan`;
+  const description = project.tagline;
+  const url = `/projects/${project.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: SITE_NAME, type: 'article', images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', creator: TWITTER_CREATOR, title, description, images: [OG_IMAGE] },
+  };
 }
 
 function Section({ title, empty, children }: { title: string; empty?: boolean; children: React.ReactNode }) {
