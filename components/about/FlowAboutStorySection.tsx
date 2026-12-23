@@ -8,6 +8,7 @@ import { useGSAP } from '@gsap/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { HiddenClueWord } from '@/components/cipher/HiddenClueWord';
 import { cn } from '@/lib/utils';
+import { SceneGate } from '@/components/3d/SceneGate';
 import { RailToc, type RailTocItem } from '@/components/ui/rail-toc';
 
 const ArchitecturalDepthCanvas = dynamic(
@@ -648,10 +649,15 @@ export const FlowAboutStorySection: React.FC = () => {
         {/* ------------------------------------------------------------------ */}
         {/* Background: 3D calibrated spatial depth rig + outlined words       */}
         {/* ------------------------------------------------------------------ */}
-        <ArchitecturalDepthCanvas
-          progressRef={scrollProgressRef}
-          velocityRef={scrollVelocityRef}
-        />
+        <SceneGate decorative className="pointer-events-none absolute inset-0 z-0 opacity-85">
+          {(scene) => (
+            <ArchitecturalDepthCanvas
+              progressRef={scrollProgressRef}
+              velocityRef={scrollVelocityRef}
+              {...scene}
+            />
+          )}
+        </SceneGate>
         <div
           ref={bgRef}
           aria-hidden="true"

@@ -143,7 +143,7 @@ export const TechTicker: React.FC = () => {
         {/* Section Header */}
         <div className="space-y-2 border-b border-white/15 pb-6">
           <div className="text-xs font-mono tracking-widest text-[#C75B32]">
-            // 04 PROOF OF WORK &amp; COMMUNITY
+            {'// 04 PROOF OF WORK & COMMUNITY'}
           </div>
           <h2 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-white">
             PROOF OF WORK

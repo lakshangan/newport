@@ -17,6 +17,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
+import { SceneGate } from '@/components/3d/SceneGate';
 import { AnimatedCoffeeCup } from '@/components/ui/AnimatedCoffeeCup';
 import { KineticVaultDial } from '@/components/cipher/KineticVaultDial';
 import { BountyVoucherReceipt } from '@/components/cipher/BountyVoucherReceipt';
@@ -651,7 +652,20 @@ With the help of this decoding key and the parameters above, please derive the A
               }}
               className={`absolute inset-0 z-10 ${!isPhoneOpen ? 'cursor-pointer' : ''}`}
             >
-              <IphoneDuoFoldScene isOpen={isPhoneOpen} />
+              <SceneGate
+                className="w-full h-full"
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
+                    <div
+                      className={`h-[82%] rounded-[34px] border border-white/20 bg-gradient-to-br from-[#1b1a1c] via-[#0f0f12] to-[#0a0a0c] shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] transition-[width] duration-500 ${
+                        isPhoneOpen ? 'w-[88%] max-w-[470px]' : 'w-[230px]'
+                      }`}
+                    />
+                  </div>
+                }
+              >
+                {({ active }) => <IphoneDuoFoldScene isOpen={isPhoneOpen} active={active} />}
+              </SceneGate>
             </div>
 
             {/* Inner Interactive Screen Content (Seamless Dark OLED Screen UI inside Unfolded Phone) */}

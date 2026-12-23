@@ -16,18 +16,9 @@ import { FaGithub, FaLinkedin, FaXTwitter, FaInstagram } from 'react-icons/fa6';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 import { MobilePortrait } from './MobilePortrait';
-import { CountUp, FlipName, ScrollRail, cardReveal, gridReveal } from './mobileMotion';
+import { CountUp, ScrollRail, cardReveal, gridReveal } from './mobileMotion';
 
 // Custom Monochromatic Apple-Grade Vector SVGs
-const AppleDisplayIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="3" width="20" height="14" rx="2" />
-    <path d="M8 21h8" />
-    <path d="M12 17v4" />
-    <line x1="7" y1="7" x2="7.01" y2="7" strokeWidth="2.5" />
-  </svg>
-);
-
 const SilambamMedalIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="14" r="7" />
@@ -173,12 +164,9 @@ export const MobilePortfolio: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('ALL');
   const [activePhoto, setActivePhoto] = useState<(typeof CURATED_PROOF_PHOTOS)[0] | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
   const [activeNav, setActiveNav] = useState<MobNavId>('about');
   const [expandedFocus, setExpandedFocus] = useState<string | null>(null);
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
-
-  const [arrived, setArrived] = useState(false); // the portrait has assembled enough for text
 
   const { scrollY } = useScroll();
   const heroImgY = useTransform(scrollY, [0, 500], [0, 48]);
@@ -244,24 +232,9 @@ export const MobilePortfolio: React.FC = () => {
     }
   };
 
-  const handleCopyDesktopLink = () => {
-    if (typeof window !== 'undefined') {
-      const url = window.location.origin || 'https://lakshan-dev.vercel.app';
-      navigator.clipboard.writeText(url);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2200);
-    }
-  };
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  const heroRise = (delay: number) => ({
-    initial: { opacity: 0, y: 26 },
-    animate: arrived ? { opacity: 1, y: 0 } : undefined,
-    transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as const },
-  });
 
   const handleJumpTo = (e: React.MouseEvent<HTMLAnchorElement>, id: MobNavId) => {
     e.preventDefault();
@@ -279,10 +252,8 @@ export const MobilePortfolio: React.FC = () => {
           1. FLOATING APPLE DYNAMIC PILL HEADER (With Bouncy Entrance & Active Pill)
       ────────────────────────────────────────────────────────────────────────── */}
       <header className="fixed top-3 inset-x-3 max-w-md mx-auto z-50">
-        <motion.nav
-          initial={{ y: -28, opacity: 0, scale: 0.92 }}
-          animate={arrived ? { y: 0, opacity: 1, scale: 1 } : undefined}
-          transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+        <nav
+          aria-label="Primary navigation"
           className="h-12 px-3 rounded-full bg-black/80 backdrop-blur-lg border border-white/[0.12] flex items-center justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]"
         >
           {/* Identity Wordmark */}
@@ -336,7 +307,7 @@ export const MobilePortfolio: React.FC = () => {
               );
             })}
           </div>
-        </motion.nav>
+        </nav>
       </header>
 
       {/* ──────────────────────────────────────────────────────────────────────────
@@ -360,7 +331,7 @@ export const MobilePortfolio: React.FC = () => {
               WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, transparent 98%)',
             }}
           >
-            <MobilePortrait scrollY={scrollY} onArrive={() => setArrived(true)} />
+            <MobilePortrait scrollY={scrollY} />
           </div>
           <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent" />
         </motion.div>
@@ -370,21 +341,19 @@ export const MobilePortfolio: React.FC = () => {
           className="relative z-10 w-full max-w-md mx-auto flex flex-col items-center text-center space-y-4"
         >
           <div className="space-y-1">
-            <FlipName
-              text="Lakshan Ganesan"
-              play={arrived}
-              className="text-[11.5vw] xs:text-5xl font-extrabold tracking-tight text-white leading-[1.05]"
-            />
-            <motion.p {...heroRise(0.35)} className="text-sm font-medium text-white/70 tracking-tight">
+            <h1 className="text-[11.5vw] xs:text-5xl font-extrabold tracking-tight text-white leading-[1.05]">
+              Lakshan Ganesan
+            </h1>
+            <p className="text-sm font-medium text-white/70 tracking-tight">
               Full-Stack Developer <span className="text-white/30">•</span> Web3 &amp; AI Builder
-            </motion.p>
+            </p>
           </div>
 
-          <motion.p {...heroRise(0.45)} className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto font-normal">
+          <p className="text-xs text-white/60 leading-relaxed max-w-xs mx-auto font-normal">
             I build fast web apps, smart contracts, and AI tools with a focus on clean design and smooth user experience.
-          </motion.p>
+          </p>
 
-          <motion.div {...heroRise(0.55)} className="flex items-center justify-center gap-2.5 pt-1 w-full max-w-xs">
+          <div className="flex items-center justify-center gap-2.5 pt-1 w-full max-w-xs">
             <motion.a
               href="#contact"
               onClick={(e) => handleJumpTo(e, 'contact')}
@@ -394,20 +363,7 @@ export const MobilePortfolio: React.FC = () => {
               Get in Touch
             </motion.a>
             <ResumeDownloadButton variant="mobile" />
-          </motion.div>
-
-          <motion.div {...heroRise(0.65)}>
-          <motion.button
-            type="button"
-            onClick={handleCopyDesktopLink}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-[11px] text-white/70 hover:text-white transition-colors shadow-sm"
-          >
-            <AppleDisplayIcon className="w-3.5 h-3.5 text-white/80" />
-            <span>{linkCopied ? 'Desktop Link Copied ✓' : 'See the alternate design on desktop'}</span>
-            <ArrowUpRight className="w-3 h-3 text-white/40" />
-          </motion.button>
-          </motion.div>
+          </div>
         </div>
       </section>
 
