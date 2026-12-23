@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useInView } from '@/hooks/useInView';
 import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
+import { SceneBoundary } from './SceneBoundary';
 
 interface ArchitecturalDepthCanvasProps {
   progressRef: React.MutableRefObject<number>;
@@ -129,7 +130,7 @@ export const ArchitecturalDepthCanvas: React.FC<ArchitecturalDepthCanvasProps> =
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 opacity-85"
     >
-      {mountCanvas && <Canvas
+      {mountCanvas && <SceneBoundary><Canvas
         frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 48 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
@@ -137,7 +138,7 @@ export const ArchitecturalDepthCanvas: React.FC<ArchitecturalDepthCanvasProps> =
       >
         <fog attach="fog" args={['#080808', 6, 18]} />
         <SpatialRig progressRef={progressRef} velocityRef={velocityRef} />
-      </Canvas>}
+      </Canvas></SceneBoundary>}
     </div>
   );
 };

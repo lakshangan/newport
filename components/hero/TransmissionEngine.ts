@@ -215,6 +215,10 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+/** Under 8 frames a second for this many frames (3 s) means the GPU can't cope. */
+const SLOW_FRAMES = 24;
+const SLOW_MS = 3000;
+
 /** While the blocks are in flight the portrait on them is frozen; it goes live again here. */
 const LIVE_FROM = 0.74;
 
@@ -231,6 +235,8 @@ export class TransmissionEngine {
   private atlas: THREE.CanvasTexture | null = null;
   private portraitTexture: THREE.Texture | null = null;
   private raf = 0;
+  private slowFrames = 0;
+  private slowSince = 0;
   private running = false;
   private start = performance.now();
   private last = performance.now();
@@ -263,7 +269,11 @@ export class TransmissionEngine {
   private autoYaw = 0;
   stats: EngineStats = { fps: 60, scale: 0.6, cell: 16 };
 
-  constructor(private canvas: HTMLCanvasElement, opts: { font: string; onPortrait?: () => void }) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    /** onTooSlow: called once if the scene can't hold a usable frame rate; the caller should dispose it. */
+    private opts: { font: string; onPortrait?: () => void; onTooSlow?: () => void },
+  ) {
     this.font = opts.font;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -537,8 +547,20 @@ export class TransmissionEngine {
     this.dirty = false;
   }
 
+  private tooSlow(now: number) {
+    if (this.slowFrames++ === 0) this.slowSince = now;
+    if (this.slowFrames <= SLOW_FRAMES) return false;
+    this.slowFrames = 0;
+    return now - this.slowSince > SLOW_MS;
+  }
+
   private loop = (now: number) => {
     if (!this.running) return;
+    if (this.tooSlow(now)) {
+      this.pause();
+      this.opts.onTooSlow?.();
+      return;
+    }
     const settling = Math.abs(this.pointer.r - this.state.lensR) > 0.5 || this.ring.amp > 0.01;
     // Behind the preloader: draw once to warm up the shaders, then leave the GPU alone
     const waiting = !!this.assembly && this.intro === 0 && !this.frameStale;
@@ -550,6 +572,7 @@ export class TransmissionEngine {
   play() {
     if (this.running) return;
     this.running = true;
+    this.slowFrames = 0;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
   }

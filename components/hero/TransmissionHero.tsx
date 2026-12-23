@@ -7,6 +7,8 @@ import Lenis from 'lenis';
 import TechText from '@/components/ui/TechText';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 import { GLYPH_SETS, TransmissionEngine, type GlyphSet } from './TransmissionEngine';
+import { canUse3D } from '@/lib/gpu';
+import { DESKTOP_PORTRAIT_SRC } from '@/lib/heroImages';
 import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
 import './transmission.css';
 
@@ -62,6 +64,15 @@ export default function TransmissionHero() {
     let inView = true;
     const onVis = () => (document.hidden || !inView ? engine?.pause() : engine?.play());
 
+    // Where the 3D can't run, the hero is the photo it is made from
+    const showPhoto = () => {
+      engine?.dispose();
+      engine = null;
+      engineRef.current = null;
+      setStatus('failed');
+      setHeroReady(true); // nothing to wait for; don't hold the preloader
+    };
+
     const fontCheck =
       typeof document !== 'undefined' && document.fonts
         ? document.fonts.load(`500 50px ${MONO}`)
@@ -69,13 +80,16 @@ export default function TransmissionHero() {
 
     Promise.race([fontCheck, new Promise((r) => setTimeout(r, 2000))]).then(() => {
       if (disposed) return;
+      if (!canUse3D()) return showPhoto();
       try {
-        engine = new TransmissionEngine(canvas, { font: MONO, onPortrait: () => !disposed && setHeroReady(true) });
+        engine = new TransmissionEngine(canvas, {
+          font: MONO,
+          onPortrait: () => !disposed && setHeroReady(true),
+          onTooSlow: showPhoto,
+        });
       } catch (err) {
         console.warn('[transmission] WebGL unavailable', err);
-        setStatus('failed');
-        setHeroReady(true); // nothing to wait for; don't hold the preloader
-        return;
+        return showPhoto();
       }
       engineRef.current = engine;
       engine.resize(stage.clientWidth, stage.clientHeight);
@@ -95,7 +109,7 @@ export default function TransmissionHero() {
 
     const onLost = (e: Event) => {
       e.preventDefault();
-      setStatus('failed');
+      showPhoto();
     };
 
     return () => {
@@ -310,6 +324,10 @@ export default function TransmissionHero() {
     <main className="tx-root" data-status={status}>
       <section ref={trackRef} className="tx-track" aria-label="Transmission — Lakshan Ganesan rendered as live code">
         <div ref={stageRef} className="tx-stage">
+          {status === 'failed' && (
+            // eslint-disable-next-line @next/next/no-img-element -- already preloaded at this exact URL
+            <img src={DESKTOP_PORTRAIT_SRC} crossOrigin="anonymous" alt="" className="tx-photo" />
+          )}
           <canvas ref={canvasRef} className="tx-canvas" aria-hidden="true" />
 
           {/* Left Down: Developer Name with React Bits TechText wordmark */}

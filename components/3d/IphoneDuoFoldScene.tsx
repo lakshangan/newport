@@ -1,11 +1,13 @@
 'use client';
 
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { canUse3D } from '@/lib/gpu';
 import { useInView } from '@/hooks/useInView';
 import { useDeferredCanvas } from '@/hooks/useDeferredCanvas';
+import { SceneBoundary } from './SceneBoundary';
 
 interface IphoneDuoModelProps {
   isOpen: boolean;
@@ -85,13 +87,35 @@ function IphoneDuoModel({ isOpen }: IphoneDuoModelProps) {
   );
 }
 
+/** A plain phone frame, so the challenge still has something to sit in without 3D. */
+const FlatPhone: React.FC<{ isOpen: boolean }> = ({ isOpen }) => (
+  <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
+    <div
+      className={`h-[82%] rounded-[34px] border border-white/20 bg-gradient-to-br from-[#1b1a1c] via-[#0f0f12] to-[#0a0a0c] shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] transition-[width] duration-500 ${
+        isOpen ? 'w-[88%] max-w-[470px]' : 'w-[230px]'
+      }`}
+    />
+  </div>
+);
+
 export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) => {
   const { ref, inView } = useInView<HTMLDivElement>('300px');
-  const mountCanvas = useDeferredCanvas(2);
+  // The model is 6 MB: fetch it a couple of screens ahead rather than with the page
+  const { ref: nearRef, inView: near } = useInView<HTMLDivElement>('2500px');
+  const heroDone = useDeferredCanvas(2);
+  const [mountCanvas, setMountCanvas] = useState(false);
+  const [flat, setFlat] = useState(false);
+
+  useEffect(() => setFlat(!canUse3D()), []);
+  useEffect(() => {
+    if (heroDone && near) setMountCanvas(true);
+  }, [heroDone, near]);
 
   return (
+    <div ref={nearRef} className="w-full h-full">
     <div ref={ref} className="w-full h-full">
-      {mountCanvas && <Canvas
+      {flat && <FlatPhone isOpen={isOpen} />}
+      {mountCanvas && <SceneBoundary fallback={<FlatPhone isOpen={isOpen} />}><Canvas
         frameloop={inView ? 'always' : 'never'}
         camera={{ position: [0, 0, 4.6], fov: 38 }}
         gl={{
@@ -148,9 +172,8 @@ export const IphoneDuoFoldScene: React.FC<{ isOpen: boolean }> = ({ isOpen }) =>
         <Suspense fallback={null}>
           <IphoneDuoModel isOpen={isOpen} />
         </Suspense>
-      </Canvas>}
+      </Canvas></SceneBoundary>}
+    </div>
     </div>
   );
 };
-
-useGLTF.preload('/models/apple_iphone_duo_fold_star_white.glb');
