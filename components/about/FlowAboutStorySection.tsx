@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { HiddenClueWord } from '@/components/cipher/HiddenClueWord';
+import { ProjectFields, ProjectShot } from '@/components/projects/ProjectParts';
+import { PROJECTS } from '@/lib/projects';
 import { cn } from '@/lib/utils';
 import { SceneGate } from '@/components/3d/SceneGate';
 import { RailToc, type RailTocItem } from '@/components/ui/rail-toc';
@@ -95,76 +98,6 @@ const ACCOLADES: Accolade[] = [
   },
 ];
 
-interface Project {
-  id: string;
-  title: React.ReactNode;
-  plainTitle: string;
-  kind: string;
-  year: string;
-  domain: string;
-  url: string;
-  githubUrl?: string;
-  description: React.ReactNode;
-  size: 'lg' | 'sm';
-  offset: 'up' | 'down';
-}
-
-const PROJECTS: Project[] = [
-  {
-    id: 'mindspace',
-    title: 'Mindspace',
-    plainTitle: 'Mindspace iOS App',
-    kind: 'iOS App · In Dev',
-    year: '2026',
-    domain: 'mindspace-sigma-one.vercel.app',
-    url: 'https://mindspace-sigma-one.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan',
-    description:
-      'An iOS app currently in active development — designed for calm focus, visual mind-mapping, and intentional daily capture.',
-    size: 'lg',
-    offset: 'up',
-  },
-  {
-    id: 'mochi',
-    title: 'Mochi',
-    plainTitle: 'Mochi Desktop Companion',
-    kind: 'Desktop app',
-    year: '2025',
-    domain: 'mochidesktoppet.vercel.app',
-    url: 'https://mochidesktoppet.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan/mochi',
-    description: 'A cross-platform desktop pet with orb physics, app-context awareness, focus timers and an LED-matrix face.',
-    size: 'lg',
-    offset: 'up',
-  },
-  {
-    id: 'jayam',
-    title: 'Jayam',
-    plainTitle: 'Jayam Fashion Institute',
-    kind: 'Client site',
-    year: '2025',
-    domain: 'jayamwebsite.vercel.app',
-    url: 'https://jayamwebsite.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan/jayam-website-',
-    description: 'An editorial site and course catalog for an apparel design institute.',
-    size: 'sm',
-    offset: 'down',
-  },
-  {
-    id: 'land-vault',
-    title: 'LandVault',
-    plainTitle: 'LandVault Protocol',
-    kind: 'RWA protocol',
-    year: '2025',
-    domain: 'land-vault-v2.vercel.app',
-    url: 'https://land-vault-v2.vercel.app/',
-    githubUrl: 'https://github.com/lakshangan/Land-vault-v2',
-    description: 'Tokenized real estate with automated yield-distribution contracts on EVM networks.',
-    size: 'lg',
-    offset: 'down',
-  },
-];
-
 const CRAFT = [
   {
     num: '01',
@@ -209,38 +142,6 @@ const MaskedLine: React.FC<{ text: string; className?: string }> = ({ text, clas
     ))}
   </span>
 );
-
-/** A live, scaled-down render of a deployed site that fills its frame. */
-const LivePreview: React.FC<{ url: string; title: string }> = ({ url, title }) => {
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.3);
-
-  useEffect(() => {
-    const el = innerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / 1440));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={innerRef} className="h-parallax absolute -inset-[6%] will-change-transform">
-      <div
-        className="origin-top-left pointer-events-none select-none"
-        style={{ width: 1440, height: 900, transform: `scale(${scale})` }}
-      >
-        <iframe
-          src={url}
-          title={title}
-          className="w-full h-full border-0 bg-[#111]"
-          loading="lazy"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
-      </div>
-    </div>
-  );
-};
 
 type Tone = 'dark' | 'light' | 'accent';
 
@@ -337,24 +238,17 @@ const DepthCard: React.FC<{
   );
 };
 
+const PROJECT_LINK =
+  'inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 py-2 text-white/80 transition-colors hover:border-[#FFA266] hover:text-white';
+
 const ACCOLADE_TONES: Tone[] = ['accent', 'dark', 'light', 'dark', 'dark'];
 const CRAFT_TONES: Tone[] = ['dark', 'light', 'dark', 'accent'];
-
-const RAIL_LABELS: Record<string, string> = {
-  mindspace: 'Mindspace',
-  mochi: 'Mochi',
-  'land-vault': 'LandVault',
-  jayam: 'Jayam',
-  'nuna-organic': 'Nuna Organic',
-  mediocto: 'MediOcto',
-  genproof: 'GenProof',
-};
 
 /** Ids are looked up inside the horizontal track only (the mobile view reuses some ids). */
 const RAIL_ITEMS: RailTocItem[] = [
   { id: 'recognition', label: 'Accolades' },
   { id: 'showcase', label: 'Projects' },
-  ...PROJECTS.map((p) => ({ id: `work-${p.id}`, label: RAIL_LABELS[p.id] ?? p.plainTitle, depth: 1 })),
+  ...PROJECTS.map((p) => ({ id: `work-${p.slug}`, label: p.title, depth: 1 })),
   { id: 'technical-expertise', label: 'Tech Stack' },
   { id: 'about-next', label: 'Up next' },
 ];
@@ -801,7 +695,7 @@ export const FlowAboutStorySection: React.FC = () => {
 
               <div className="h-reveal flex items-end justify-between gap-8">
                 <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/55">
-                  Every card is live <HiddenClueWord word="proof" clueIndex={0} /> of shipped engineering. Click any card to launch the live page.
+                  Every card is <HiddenClueWord word="proof" clueIndex={0} /> of real engineering, from the problem to what I built.
                 </p>
                 <a
                   href="https://github.com/lakshangan?tab=repositories"
@@ -817,66 +711,63 @@ export const FlowAboutStorySection: React.FC = () => {
 
             {PROJECTS.map((p, i) => (
               <DepthCard
-                key={p.id}
-                id={`work-${p.id}`}
+                key={p.slug}
+                id={`work-${p.slug}`}
                 tone="dark"
                 className="flex flex-col p-3"
-                style={{
-                  width: p.size === 'lg' ? 'min(36vw, 82vh)' : 'min(28vw, 64vh)',
-                  marginTop: p.offset === 'up' ? '-6vh' : '6vh',
-                }}
+                style={{ width: 'clamp(400px, min(36vw, 82vh), 620px)', marginTop: i % 2 ? '1vh' : '-5vh' }}
               >
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${p.plainTitle} live site`}
-                  className="h-frame relative block aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[#0b0b0b]"
-                >
-                  <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]">
-                    <LivePreview url={p.url} title={p.plainTitle} />
+                <div className="h-frame relative aspect-[16/8.5] w-full overflow-hidden rounded-[18px] bg-[#0b0b0b]">
+                  <div className="h-parallax absolute -inset-x-[5%] inset-y-0">
+                    <ProjectShot
+                      project={p}
+                      sizes="(max-width: 1280px) 460px, 40vw"
+                      className="transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.04]"
+                    />
                   </div>
-                  <div className="absolute inset-0 bg-[#080808]/20 transition-opacity duration-500 group-hover/card:opacity-0 pointer-events-none" />
-                  <span className="absolute left-3 top-3 rounded-full bg-[#080808]/80 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-sm">
-                    {p.domain}
-                  </span>
-                  <span className="absolute right-3 top-3 flex h-10 w-10 scale-50 items-center justify-center rounded-full bg-[#E06D43] text-[#080808] opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-100 group-hover/card:opacity-100">
-                    <ArrowUpRight className="h-5 w-5" />
-                  </span>
-                </a>
+                </div>
 
-                <div className="flex flex-1 flex-col px-3 pt-5 pb-2">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, '0')}</span>
-                      <h3 className="font-display uppercase text-[clamp(28px,4.4vh,42px)] leading-none text-[#F2EFE9] transition-colors duration-500 group-hover/card:text-[#E06D43]">
-                        {p.title}
-                      </h3>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
-                      {p.kind} · {p.year}
+                <div className="flex flex-1 flex-col px-3 pt-4 pb-2">
+                  <div className="flex items-center justify-between gap-4">
+                    <h3 className="font-display uppercase text-[clamp(26px,4vh,40px)] leading-none text-[#F2EFE9] transition-colors duration-500 group-hover/card:text-[#E06D43]">
+                      {p.title}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1 font-mono text-xs text-white/75">
+                      {p.kind}
                     </span>
                   </div>
-                  <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-white/50">{p.description}</p>
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4 font-mono text-[11px]">
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#ECE8E1] px-4 py-2 font-semibold text-[#141312] transition-all duration-300 hover:bg-[#E06D43] hover:text-white"
-                    >
-                      <span>Visit Live Page</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                    {p.githubUrl && (
+                  <ProjectFields project={p} className="my-4 grid grid-cols-2 gap-x-5 gap-y-3" />
+                  <div className="mt-auto flex items-center gap-2 border-t border-white/[0.08] pt-4 font-mono text-xs">
+                    {p.caseStudy && (
+                      <Link
+                        href={`/projects/${p.slug}`}
+                        className="rounded-full bg-[#ECE8E1] px-4 py-2 font-semibold text-[#141312] transition-colors duration-300 hover:bg-[#E06D43]"
+                      >
+                        Case study
+                      </Link>
+                    )}
+                    {p.live && (
                       <a
-                        href={p.githubUrl}
+                        href={p.live.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-white/75 transition-colors hover:border-white/35 hover:text-white"
+                        aria-label={`${p.live.label}: ${p.title}`}
+                        className={PROJECT_LINK}
                       >
-                        <span>GitHub</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        {p.live.label}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                    {p.source && (
+                      <a
+                        href={p.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Source code: ${p.title}`}
+                        className={PROJECT_LINK}
+                      >
+                        Source
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
                   </div>

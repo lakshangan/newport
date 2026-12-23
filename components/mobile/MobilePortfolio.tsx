@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion, AnimatePresence, MotionConfig, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -14,6 +15,8 @@ import {
 } from 'lucide-react';
 import { FaGithub, FaLinkedin, FaXTwitter, FaInstagram } from 'react-icons/fa6';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
+import { PROJECTS } from '@/lib/projects';
+import { ProjectFields, ProjectShot } from '@/components/projects/ProjectParts';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
 import { MobilePortrait } from './MobilePortrait';
 import { CountUp, ScrollRail, cardReveal, gridReveal } from './mobileMotion';
@@ -158,6 +161,9 @@ const MOB_NAV = [
 type MobNavId = (typeof MOB_NAV)[number]['id'];
 type ProjectCategory = 'ALL' | 'WEB3' | 'AI & WEB';
 
+const PROJECT_LINK =
+  'flex-1 whitespace-nowrap py-2.5 px-4 rounded-full bg-white/[0.06] border border-white/[0.15] text-white font-medium flex items-center justify-center gap-1.5';
+
 const SPRING_SNAPPY = { type: 'spring' as const, stiffness: 420, damping: 28 };
 
 export const MobilePortfolio: React.FC = () => {
@@ -166,7 +172,6 @@ export const MobilePortfolio: React.FC = () => {
   const [emailCopied, setEmailCopied] = useState(false);
   const [activeNav, setActiveNav] = useState<MobNavId>('about');
   const [expandedFocus, setExpandedFocus] = useState<string | null>(null);
-  const [expandedProject, setExpandedProject] = useState<string | null>(null);
 
   const { scrollY } = useScroll();
   const heroImgY = useTransform(scrollY, [0, 500], [0, 48]);
@@ -196,33 +201,9 @@ export const MobilePortfolio: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const FEATURED_PROJECT_IDS = new Set([
-    'mindspace-ios',
-    'mochi-desktop-pet',
-    'jayam-website',
-    'land-vault',
-  ]);
-
-  const filteredProjects = PORTFOLIO_DATA.projects
-    .filter((p) => FEATURED_PROJECT_IDS.has(p.id))
-    .filter((p) => {
-    if (selectedCategory === 'ALL') return true;
-    if (selectedCategory === 'WEB3') {
-      return (
-        p.category.toLowerCase().includes('defi') ||
-        p.category.toLowerCase().includes('smart contract') ||
-        p.technologies.some((t) => ['Solidity', 'Ethereum', 'Thirdweb', 'Hardhat'].includes(t))
-      );
-    }
-    if (selectedCategory === 'AI & WEB') {
-      return (
-        p.category.toLowerCase().includes('ai') ||
-        p.category.toLowerCase().includes('web') ||
-        p.technologies.some((t) => ['LLMs', 'Generative AI', 'Python', 'Next.js', 'React'].includes(t))
-      );
-    }
-    return true;
-  });
+  const filteredProjects = PROJECTS.filter(
+    (p) => selectedCategory === 'ALL' || p.filters.includes(selectedCategory),
+  );
 
   const handleCopyEmail = () => {
     if (typeof window !== 'undefined') {
@@ -643,101 +624,76 @@ export const MobilePortfolio: React.FC = () => {
         {/* Animated Project Cards */}
         <motion.div layout className="space-y-4">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => {
-              const isExpanded = expandedProject === project.id;
-              return (
-                <motion.div
-                  layout
-                  key={project.id || idx}
-                  {...cardReveal()}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-3xl bg-white/[0.03] border border-white/[0.08] p-5 space-y-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] hover:border-white/[0.18] transition-colors"
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
-                    <span className="px-2 py-0.5 rounded-full bg-white/[0.05] text-white/70 border border-white/[0.06] font-semibold">
-                      {project.category}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedProject(isExpanded ? null : project.id)}
-                      className="inline-flex items-center gap-1 text-white/50 hover:text-white transition-colors"
-                    >
-                      <span>{isExpanded ? 'Less' : 'Details'}</span>
-                      <motion.span animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                        <ChevronDown className="w-3 h-3" />
-                      </motion.span>
-                    </button>
+            {filteredProjects.map((project) => (
+              <motion.article
+                layout
+                key={project.slug}
+                {...cardReveal()}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-3xl bg-white/[0.03] border border-white/[0.08] p-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#0b0b0b]">
+                  <ProjectShot project={project} sizes="(max-width: 448px) 92vw, 416px" />
+                </div>
+
+                <div className="space-y-3.5 px-2 pb-2 pt-4">
+                  <div>
+                    <p className="font-mono text-xs text-white/70">{project.kind}</p>
+                    <h3 className="mt-1 text-xl font-bold text-white tracking-tight">{project.title}</h3>
+                    <p className="mt-1 text-sm text-white/75 leading-relaxed">{project.tagline}</p>
                   </div>
 
-                  <div className="space-y-1">
-                    <h3 className="text-lg font-bold text-white tracking-tight">{project.title}</h3>
-                    <p className="text-xs text-white/70 leading-relaxed font-normal">
-                      {project.tagline || project.description}
-                    </p>
-                  </div>
+                  <ProjectFields project={project} className="space-y-3" />
 
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden space-y-2.5 pt-2 border-t border-white/[0.06] text-[11px]"
-                      >
-                        <div>
-                          <span className="font-mono uppercase text-[9px] text-white/40 block">Problem</span>
-                          <p className="text-white/70 leading-relaxed">{project.problem}</p>
-                        </div>
-                        <div>
-                          <span className="font-mono uppercase text-[9px] text-white/40 block">Solution</span>
-                          <p className="text-white/70 leading-relaxed">{project.solution}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {project.technologies.slice(0, 4).map((tech, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="px-2 py-0.5 text-[10px] font-mono text-white/60 bg-white/[0.04] rounded-md border border-white/[0.04]"
+                  <ul className="flex flex-wrap gap-1.5">
+                    {project.tech.map((tech) => (
+                      <li
+                        key={tech}
+                        className="px-2 py-0.5 text-xs font-mono text-white/75 bg-white/[0.05] rounded-md border border-white/[0.06]"
                       >
                         {tech}
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
 
-                  <div className="pt-2 flex items-center gap-2">
-                    {project.demoUrl && (
-                      <motion.a
-                        whileTap={{ scale: 0.95 }}
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-2 px-3 rounded-full bg-white text-black font-semibold text-xs tracking-tight flex items-center justify-center gap-1 hover:bg-white/90 transition-colors shadow-sm"
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
+                    {project.caseStudy && (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="flex-1 whitespace-nowrap py-2.5 px-4 rounded-full bg-white text-black font-semibold text-center"
                       >
-                        <span>Visit Live Page</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </motion.a>
+                        Case study
+                      </Link>
                     )}
-                    {project.githubUrl && (
-                      <motion.a
-                        whileTap={{ scale: 0.95 }}
-                        href={project.githubUrl}
+                    {project.live && (
+                      <a
+                        href={project.live.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 py-2 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white font-medium text-xs tracking-tight flex items-center justify-center gap-1.5 transition-colors"
+                        aria-label={`${project.live.label}: ${project.title}`}
+                        className={PROJECT_LINK}
                       >
-                        <FaGithub className="w-3.5 h-3.5" />
-                        <span>Source</span>
-                      </motion.a>
+                        {project.live.label}
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      </a>
+                    )}
+                    {project.source && (
+                      <a
+                        href={project.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Source code: ${project.title}`}
+                        className={PROJECT_LINK}
+                      >
+                        <FaGithub className="w-4 h-4" aria-hidden="true" />
+                        Source
+                      </a>
                     )}
                   </div>
-                </motion.div>
-              );
-            })}
+                </div>
+              </motion.article>
+            ))}
           </AnimatePresence>
         </motion.div>
 
