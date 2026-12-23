@@ -9,7 +9,7 @@ import {
   Mail,
   Copy,
   Check,
-  X,
+  Award,
   ArrowUp,
   ChevronDown,
 } from 'lucide-react';
@@ -18,114 +18,14 @@ import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { PROJECTS } from '@/lib/projects';
 import { ProjectFields, ProjectShot } from '@/components/projects/ProjectParts';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
+import { SECTIONS, type SectionId } from '@/lib/sections';
+import { WINS, type Win } from '@/lib/wins';
+import { Testimonials } from '@/components/testimonials/Testimonials';
 import { MobilePortrait } from './MobilePortrait';
-import { CountUp, ScrollRail, cardReveal, gridReveal } from './mobileMotion';
+import { PhotoLightbox } from './PhotoLightbox';
+import { CountUp, ScrollRail, cardReveal } from './mobileMotion';
 
-// Custom Monochromatic Apple-Grade Vector SVGs
-const SilambamMedalIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="14" r="7" />
-    <circle cx="12" cy="14" r="4.5" strokeDasharray="2 2" />
-    <path d="M12 11.5L12.7 13.2L14.5 13.5L13.2 14.7L13.5 16.5L12 15.6L10.5 16.5L10.8 14.7L9.5 13.5L11.3 13.2L12 11.5Z" fill="currentColor" fillOpacity="0.25" />
-    <path d="M8 3L10.2 7.5M16 3L13.8 7.5" />
-    <path d="M5.5 3H10.5M13.5 3H18.5" />
-  </svg>
-);
-
-const GovtSealIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 2L3 6.5V11.5C3 17.1 6.8 22.3 12 23.5C17.2 22.3 21 17.1 21 11.5V6.5L12 2Z" />
-    <path d="M8.5 12L10.8 14.3L15.5 9.6" />
-  </svg>
-);
-
-const HackathonTrophyIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 4H18V9C18 12.3 15.3 15 12 15C8.7 15 6 12.3 6 9V4Z" />
-    <path d="M6 6H3.5C2.7 6 2 6.7 2 7.5C2 9.4 3.6 11 5.5 11H6" />
-    <path d="M18 6H20.5C21.3 6 22 6.7 22 7.5C22 9.4 20.4 11 18.5 11H18" />
-    <path d="M12 15V19M8 21H16" />
-  </svg>
-);
-
-const WinnerStarIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 2.5L14.7 8.5L21.2 9.1L16.3 13.5L17.8 19.9L12 16.5L6.2 19.9L7.7 13.5L2.8 9.1L9.3 8.5L12 2.5Z" fill="currentColor" fillOpacity="0.2" />
-  </svg>
-);
-
-const SihEmblemIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="16" rx="3" />
-    <path d="M7 8H17M7 12H13M7 16H10" />
-  </svg>
-);
-
-const TechLeadIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2.5" y="4" width="19" height="16" rx="3" />
-    <path d="M6.5 9.5L10 12L6.5 14.5M12.5 15H17" />
-  </svg>
-);
-
-const CURATED_PROOF_PHOTOS = [
-  {
-    src: '/images/IMG_8920.JPG',
-    title: 'NIT Calicut National Stage',
-    event: "Kerala's Largest Web3 Hackathon",
-    tag: '1ST PLACE TRACK',
-    location: 'NIT Calicut',
-  },
-  {
-    src: '/images/sihprize.JPG',
-    title: 'Smart India Hackathon Prize',
-    event: 'National Innovation Winner',
-    tag: 'NATIONAL WINNER',
-    location: 'New Delhi',
-  },
-  {
-    src: '/campus ambassador certificate.png',
-    title: 'MyGov Campus Ambassador Certificate',
-    event: 'Ministry of Electronics & IT (MeitY)',
-    tag: 'GOVT OF INDIA',
-    location: 'National Leadership',
-  },
-  {
-    src: '/images/IMG_0400.jpeg',
-    title: 'Beyond Abstraction Demo Day',
-    event: 'Router Protocol x Pivot Demo Day',
-    tag: 'VENTURE PITCH',
-    location: 'Bengaluru',
-  },
-  {
-    src: '/images/IMG_8355.jpeg',
-    title: 'Uniswap Hook Incubator',
-    event: 'Accepted Developer Cohort',
-    tag: 'DEFI INCUBATOR',
-    location: 'Tech Hub',
-  },
-  {
-    src: '/images/delhisih.jpg',
-    title: 'Smart India Hackathon Finals',
-    event: 'National Hardware & AI Finals',
-    tag: 'SIH FINALS',
-    location: 'New Delhi',
-  },
-  {
-    src: '/images/buildonchainNITkerala.jpg',
-    title: 'Build On-Chain NIT Kerala',
-    event: 'Web3 Hackathon Champion',
-    tag: 'HACKATHON WIN',
-    location: 'NIT Calicut',
-  },
-  {
-    src: '/images/router protocol.jpg',
-    title: 'Router Protocol Demo Day',
-    event: 'Hackathon Partner Demo Day',
-    tag: 'DEMO DAY',
-    location: 'Bengaluru',
-  },
-];
+const CERTIFICATE = WINS.find((w) => w.title.startsWith('MyGov')) ?? null;
 
 const FOCUS_AREAS = [
   {
@@ -151,14 +51,6 @@ const FOCUS_AREAS = [
   },
 ] as const;
 
-const MOB_NAV = [
-  { id: 'about', label: 'About' },
-  { id: 'achievements', label: 'Honors' },
-  { id: 'work', label: 'Work' },
-  { id: 'contact', label: 'Contact' },
-] as const;
-
-type MobNavId = (typeof MOB_NAV)[number]['id'];
 type ProjectCategory = 'ALL' | 'WEB3' | 'AI & WEB';
 
 const PROJECT_LINK =
@@ -168,9 +60,9 @@ const SPRING_SNAPPY = { type: 'spring' as const, stiffness: 420, damping: 28 };
 
 export const MobilePortfolio: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('ALL');
-  const [activePhoto, setActivePhoto] = useState<(typeof CURATED_PROOF_PHOTOS)[0] | null>(null);
+  const [activePhoto, setActivePhoto] = useState<Win | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
-  const [activeNav, setActiveNav] = useState<MobNavId>('about');
+  const [activeNav, setActiveNav] = useState<SectionId | null>(null);
   const [expandedFocus, setExpandedFocus] = useState<string | null>(null);
 
   const { scrollY } = useScroll();
@@ -179,24 +71,15 @@ export const MobilePortfolio: React.FC = () => {
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      if (y < 240) {
-        setActiveNav('about');
-        return;
-      }
-      const trigger = window.innerHeight * 0.42;
-      const order: MobNavId[] = ['contact', 'work', 'achievements', 'about'];
-      for (const id of order) {
+      const line = window.innerHeight * 0.42;
+      let current: SectionId | null = null;
+      for (const { id } of SECTIONS) {
         const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.height > 0 && rect.top <= trigger) {
-            setActiveNav(id);
-            return;
-          }
-        }
+        if (el && el.getBoundingClientRect().top <= line) current = id;
       }
+      setActiveNav(current);
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -217,7 +100,7 @@ export const MobilePortfolio: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleJumpTo = (e: React.MouseEvent<HTMLAnchorElement>, id: MobNavId) => {
+  const handleJumpTo = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
     e.preventDefault();
     setActiveNav(id);
     const el = document.getElementById(id);
@@ -230,7 +113,7 @@ export const MobilePortfolio: React.FC = () => {
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#050507] text-[#f5f5f7] overflow-x-hidden font-sans selection:bg-white/20 selection:text-white pb-16">
       {/* ──────────────────────────────────────────────────────────────────────────
-          1. FLOATING APPLE DYNAMIC PILL HEADER (With Bouncy Entrance & Active Pill)
+          FLOATING APPLE DYNAMIC PILL HEADER (With Bouncy Entrance & Active Pill)
       ────────────────────────────────────────────────────────────────────────── */}
       <header className="fixed top-3 inset-x-3 max-w-md mx-auto z-50">
         <nav
@@ -256,7 +139,7 @@ export const MobilePortfolio: React.FC = () => {
 
           {/* Interactive Jump Pills with Sliding Active Pill */}
           <div className="flex items-center gap-0.5 text-[11px] font-medium">
-            {MOB_NAV.map((item) => {
+            {SECTIONS.map((item) => {
               const isActive = activeNav === item.id;
               const isContact = item.id === 'contact';
               return (
@@ -292,7 +175,7 @@ export const MobilePortfolio: React.FC = () => {
       </header>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          2. APPLE KEYNOTE HERO (Parallax Portrait + Tactile Buttons)
+          APPLE KEYNOTE HERO (Parallax Portrait + Tactile Buttons)
       ────────────────────────────────────────────────────────────────────────── */}
       <section className="relative min-h-[92svh] flex flex-col justify-end px-5 pt-20 pb-6 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none select-none">
@@ -349,241 +232,10 @@ export const MobilePortfolio: React.FC = () => {
       </section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          2.5 APPLE-STYLE ABOUT SECTION (Interactive Focus Accordions)
+          SELECTED WORK (Spring Segmented Control + Expandable Details)
       ────────────────────────────────────────────────────────────────────────── */}
       <motion.section
-        id="about"
-        initial={{ opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
-      >
-        <div className="flex items-center gap-2 text-white/40">
-          <span className="h-px w-5 bg-white/20" />
-          <h2 className="text-xs font-mono font-medium uppercase tracking-wider">About Me</h2>
-        </div>
-
-        <div className="space-y-2.5">
-          <h3 className="text-2xl xs:text-3xl font-bold tracking-tight text-white leading-snug">
-            I turn ideas into products. <br />
-            <span className="text-white/60">Fast, thoughtful, and built to scale.</span>
-          </h3>
-
-          <p className="text-xs text-white/70 leading-relaxed font-normal">
-            Whether it’s designing slick web apps, training AI models, or building on-chain systems — I love solving
-            hard problems and shipping things people actually enjoy using.
-          </p>
-        </div>
-
-        {/* Interactive Tap-to-Expand Focus Areas */}
-        <motion.div
-          {...cardReveal()}
-          className="rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
-        >
-          {FOCUS_AREAS.map((area) => {
-            const isOpen = expandedFocus === area.id;
-            return (
-              <div key={area.id} className="transition-colors hover:bg-white/[0.02]">
-                <button
-                  type="button"
-                  onClick={() => setExpandedFocus(isOpen ? null : area.id)}
-                  className="w-full p-3.5 flex items-center justify-between text-left active:bg-white/[0.04] transition-colors"
-                  aria-expanded={isOpen}
-                >
-                  <div className="min-w-0 pr-2">
-                    <span className="text-xs font-semibold text-white block">{area.title}</span>
-                    <span className="text-[11px] text-white/50 block truncate">{area.subtitle}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[10px] font-mono text-white/60 bg-white/[0.05] px-2.5 py-1 rounded-full border border-white/[0.06]">
-                      {area.badge}
-                    </span>
-                    <motion.span
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="text-white/40"
-                    >
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </motion.span>
-                  </div>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="px-3.5 pb-3.5 pt-0.5 text-[11px] text-white/65 leading-relaxed">
-                        {area.detail}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </motion.div>
-      </motion.section>
-
-      {/* ──────────────────────────────────────────────────────────────────────────
-          3. KEYNOTE BENTO HONORS & ACHIEVEMENTS (Tactile Spring Cards)
-      ────────────────────────────────────────────────────────────────────────── */}
-      <motion.section
-        id="achievements"
-        initial={{ opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
-      >
-        <div>
-          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/40">Key Milestones</h2>
-          <p className="text-lg font-bold text-white tracking-tight mt-0.5">Honors &amp; Leadership</p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <motion.div
-            {...gridReveal(0)}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-                <SilambamMedalIcon className="w-4 h-4" />
-              </div>
-              <span className="text-[8px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-white/70 font-semibold tracking-wider uppercase border border-white/[0.08]">
-                BRONZE
-              </span>
-            </div>
-            <div>
-              <div className="text-xl font-extrabold text-white tracking-tight leading-tight">Intl Silambam</div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">Bronze Medalist</div>
-              <p className="text-[10px] text-white/40 leading-relaxed mt-1.5">
-                Won bronze at the International Championship.
-              </p>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...gridReveal(1)}
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[2])}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3 cursor-pointer hover:border-white/20"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-                <GovtSealIcon className="w-4 h-4" />
-              </div>
-              <span className="text-[8px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-white/70 font-semibold tracking-wider uppercase border border-white/[0.08]">
-                GOVT OF INDIA
-              </span>
-            </div>
-            <div>
-              <div className="text-xl font-extrabold text-white tracking-tight leading-tight">Campus Amb.</div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">MyGov India • MeitY</div>
-              <div className="flex items-center gap-1 text-[10px] text-white/50 font-mono mt-1.5">
-                <span>View Certificate</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...gridReveal(2)}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
-          >
-            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-              <HackathonTrophyIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-white tracking-tight font-mono"><CountUp to={25} suffix="+" /></div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">Hackathons Competed</div>
-              <p className="text-[10px] text-white/40 mt-1"><CountUp to={20} suffix="+" /> Top Tier Finalist Finishes</p>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...gridReveal(3)}
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[0])}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3 cursor-pointer hover:border-white/20"
-          >
-            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-              <WinnerStarIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-white tracking-tight font-mono">Track #1</div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">NIT Calicut Winner</div>
-              <div className="flex items-center gap-1 text-[10px] text-white/50 font-mono mt-1.5">
-                <span>View Stage Photo</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...gridReveal(4)}
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[1])}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3 cursor-pointer hover:border-white/20"
-          >
-            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-              <SihEmblemIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-white tracking-tight font-mono">National</div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">SIH Finals Winner</div>
-              <div className="flex items-center gap-1 text-[10px] text-white/50 font-mono mt-1.5">
-                <span>View Prize Photo</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            {...gridReveal(5)}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-            className="p-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col justify-between space-y-3"
-          >
-            <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white/80">
-              <TechLeadIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-white tracking-tight font-mono">Lead</div>
-              <div className="text-[11px] font-medium text-white/70 leading-tight mt-0.5">Campus Tech Hub</div>
-              <p className="text-[10px] text-white/40 mt-1">Leading Web3 &amp; AI Workshops</p>
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-white/40 font-semibold">
-              Core Philosophy
-            </div>
-            <p className="text-xs text-white/70 leading-relaxed font-normal">
-              Code should be clean, fast, and helpful. No buzzwords, no unnecessary complexity.
-            </p>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* ──────────────────────────────────────────────────────────────────────────
-          4. SELECTED WORK (Spring Segmented Control + Expandable Details)
-      ────────────────────────────────────────────────────────────────────────── */}
-      <motion.section
-        id="work"
+        id="projects"
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
@@ -711,110 +363,81 @@ export const MobilePortfolio: React.FC = () => {
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          5. ANIMATED PROOF OF WORK
+          WINS (honours, stage wins and leadership in one place)
       ────────────────────────────────────────────────────────────────────────── */}
       <motion.section
-        id="proof"
+        id="wins"
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4"
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
       >
         <div>
-          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/40">Proof of Work</h2>
-          <p className="text-lg font-bold text-white tracking-tight mt-0.5">Stage Wins &amp; Highlights</p>
+          <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/70">Wins</h2>
+          <p className="text-lg font-bold text-white tracking-tight mt-0.5">Awards &amp; Leadership</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          {CURATED_PROOF_PHOTOS.map((item, idx) => (
-            <motion.div
-              key={idx}
-              {...gridReveal(idx)}
-              transition={SPRING_SNAPPY}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => setActivePhoto(item)}
-              className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-950 border border-white/[0.08] hover:border-white/25 cursor-pointer shadow-md"
-            >
-              <Image
-                src={item.src}
-                alt={item.title}
-                fill
-                sizes="(max-width: 768px) 50vw, 200px"
-                className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent flex flex-col justify-end p-2.5 z-10 pointer-events-none">
-                <span className="text-[11px] font-bold text-white tracking-tight leading-tight line-clamp-1">
-                  {item.title}
-                </span>
-                <span className="text-[8px] font-mono text-white/70 font-semibold tracking-wider uppercase truncate mt-0.5">
-                  {item.tag}
-                </span>
-              </div>
-            </motion.div>
+        <dl className="grid grid-cols-2 gap-2.5">
+          {[
+            { to: 25, label: 'Hackathons competed' },
+            { to: 20, label: 'Finalist finishes' },
+          ].map(({ to, label }) => (
+            <div key={label} className="flex flex-col-reverse rounded-3xl bg-white/[0.03] border border-white/[0.08] p-4">
+              <dt className="text-xs text-white/75">{label}</dt>
+              <dd className="font-mono text-3xl font-extrabold text-white">
+                <CountUp to={to} suffix="+" />
+              </dd>
+            </div>
           ))}
-        </div>
-        <p className="text-center text-[10px] font-mono text-white/40 pt-1">
-          Tap any card to view full certificate or event details
-        </p>
+        </dl>
+
+        <ul className="space-y-2.5">
+          {WINS.map((win) => {
+            const card = (
+              <>
+                <span className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/[0.05]">
+                  {win.photo ? (
+                    <Image src={win.photo.src} alt="" fill sizes="80px" className="object-cover" />
+                  ) : (
+                    <Award className="h-6 w-6 text-[#FFA266]" aria-hidden="true" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-bold leading-snug text-white">{win.title}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-white/75">{win.detail}</span>
+                </span>
+                {win.photo && <ArrowUpRight className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />}
+              </>
+            );
+            const box = 'flex w-full items-center gap-4 rounded-3xl bg-white/[0.03] border border-white/[0.08] p-3 pr-4 text-left';
+            return (
+              <motion.li key={win.title} {...cardReveal()}>
+                {win.photo ? (
+                  <button type="button" aria-haspopup="dialog" className={box} onClick={() => setActivePhoto(win)}>
+                    {card}
+                  </button>
+                ) : (
+                  <div className={box}>{card}</div>
+                )}
+              </motion.li>
+            );
+          })}
+        </ul>
       </motion.section>
 
-      {/* Lightbox Modal for Photo Details */}
-      <AnimatePresence>
-        {activePhoto && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActivePhoto(null)}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 18 }}
-              transition={SPRING_SNAPPY}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-sm w-full bg-[#111115] border border-white/[0.15] rounded-3xl overflow-hidden shadow-2xl"
-            >
-              <button
-                type="button"
-                onClick={() => setActivePhoto(null)}
-                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/60 text-white hover:bg-white/20 active:scale-90 transition-all backdrop-blur-md"
-                aria-label="Close Preview"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="relative aspect-[4/3] w-full bg-black">
-                <Image src={activePhoto.src} alt={activePhoto.title} fill className="object-contain" />
-              </div>
-
-              <div className="p-4 space-y-1.5 bg-[#0E0E12]">
-                <div className="inline-block px-2 py-0.5 text-[9px] font-mono font-bold rounded-full bg-white/[0.08] text-white/80 border border-white/[0.12] uppercase tracking-wider">
-                  {activePhoto.tag}
-                </div>
-                <h4 className="text-base font-bold text-white leading-tight">{activePhoto.title}</h4>
-                <p className="text-xs text-white/60">{activePhoto.event}</p>
-                <div className="pt-2 flex items-center justify-between text-[10px] font-mono text-white/40 border-t border-white/[0.08] mt-2">
-                  <span>LOCATION: {activePhoto.location}</span>
-                  <span className="text-white/70">VERIFIED CREDENTIAL</span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PhotoLightbox win={activePhoto} onClose={() => setActivePhoto(null)} />
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          6. CAREER & JOURNEY
+          CAREER & JOURNEY
       ────────────────────────────────────────────────────────────────────────── */}
       <motion.section
+        id="experience"
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="px-4 py-8 max-w-md mx-auto space-y-4"
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
       >
         <div>
           <h2 className="text-xs font-mono font-medium uppercase tracking-wider text-white/40">Journey</h2>
@@ -851,16 +474,18 @@ export const MobilePortfolio: React.FC = () => {
                 <p className="text-xs text-white/60 leading-relaxed pt-0.5">{exp.description}</p>
 
                 {isCampusAmbassador && (
-                  <motion.div
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setActivePhoto(CURATED_PROOF_PHOTOS[2])}
-                    className="mt-3 p-2.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex items-center gap-3 cursor-pointer hover:border-white/20"
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setActivePhoto(CERTIFICATE)}
+                    className="mt-3 w-full text-left p-2.5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex items-center gap-3 cursor-pointer hover:border-white/20"
                   >
                     <div className="relative w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-black border border-white/10">
                       <Image
                         src="/campus ambassador certificate.png"
-                        alt="MyGov Campus Ambassador Certificate"
+                        alt=""
                         fill
+                        sizes="56px"
                         className="object-cover"
                       />
                     </div>
@@ -871,7 +496,7 @@ export const MobilePortfolio: React.FC = () => {
                         <ArrowUpRight className="w-2.5 h-2.5" />
                       </div>
                     </div>
-                  </motion.div>
+                  </button>
                 )}
               </motion.div>
             );
@@ -880,7 +505,97 @@ export const MobilePortfolio: React.FC = () => {
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          7. APPLE-STYLE ACTION CARD (Frictionless Contact)
+          APPLE-STYLE ABOUT SECTION (Interactive Focus Accordions)
+      ────────────────────────────────────────────────────────────────────────── */}
+      <motion.section
+        id="about"
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="px-4 py-8 max-w-md mx-auto space-y-4 scroll-mt-16"
+      >
+        <div className="flex items-center gap-2 text-white/40">
+          <span className="h-px w-5 bg-white/20" />
+          <h2 className="text-xs font-mono font-medium uppercase tracking-wider">About Me</h2>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="text-2xl xs:text-3xl font-bold tracking-tight text-white leading-snug">
+            I turn ideas into products. <br />
+            <span className="text-white/60">Fast, thoughtful, and built to scale.</span>
+          </h3>
+
+          <p className="text-xs text-white/70 leading-relaxed font-normal">
+            Whether it’s designing slick web apps, training AI models, or building on-chain systems — I love solving
+            hard problems and shipping things people actually enjoy using.
+          </p>
+        </div>
+
+        {/* Interactive Tap-to-Expand Focus Areas */}
+        <motion.div
+          {...cardReveal()}
+          className="rounded-3xl bg-white/[0.03] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+        >
+          {FOCUS_AREAS.map((area) => {
+            const isOpen = expandedFocus === area.id;
+            return (
+              <div key={area.id} className="transition-colors hover:bg-white/[0.02]">
+                <button
+                  type="button"
+                  onClick={() => setExpandedFocus(isOpen ? null : area.id)}
+                  className="w-full p-3.5 flex items-center justify-between text-left active:bg-white/[0.04] transition-colors"
+                  aria-expanded={isOpen}
+                >
+                  <div className="min-w-0 pr-2">
+                    <span className="text-xs font-semibold text-white block">{area.title}</span>
+                    <span className="text-[11px] text-white/50 block truncate">{area.subtitle}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10px] font-mono text-white/60 bg-white/[0.05] px-2.5 py-1 rounded-full border border-white/[0.06]">
+                      {area.badge}
+                    </span>
+                    <motion.span
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="text-white/40"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </motion.span>
+                  </div>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-3.5 pb-3.5 pt-0.5 text-[11px] text-white/65 leading-relaxed">
+                        {area.detail}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </motion.div>
+
+        <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/[0.06] space-y-1">
+          <h3 className="text-xs font-mono uppercase tracking-wider text-white/70 font-semibold">Core Philosophy</h3>
+          <p className="text-sm text-white/75 leading-relaxed">
+            Code should be clean, fast, and helpful. No buzzwords, no unnecessary complexity.
+          </p>
+        </div>
+      </motion.section>
+
+      <Testimonials />
+
+      {/* ──────────────────────────────────────────────────────────────────────────
+          APPLE-STYLE ACTION CARD (Frictionless Contact)
       ────────────────────────────────────────────────────────────────────────── */}
       <motion.section
         id="contact"
@@ -960,7 +675,7 @@ export const MobilePortfolio: React.FC = () => {
       </motion.section>
 
       {/* ──────────────────────────────────────────────────────────────────────────
-          8. MINIMAL FOOTER
+          MINIMAL FOOTER
       ────────────────────────────────────────────────────────────────────────── */}
       <footer className="pt-6 px-4 max-w-md mx-auto text-center space-y-3">
         <div className="flex items-center justify-between text-[11px] font-mono text-white/40">

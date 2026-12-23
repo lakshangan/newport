@@ -2,20 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { SECTIONS, type SectionId } from '@/lib/sections';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Copy, Mail, ArrowDownRight } from 'lucide-react';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { AsciiGlitchRipple } from '@/components/ui/AsciiGlitchRipple';
 import { ShinyText } from '@/components/ui/ShinyText';
-
-const NAV_ITEMS = [
-  { id: 'about', label: 'About' },
-  { id: 'showcase', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
-] as const;
-
-type NavId = (typeof NAV_ITEMS)[number]['id'];
 
 const APPLE_SPRING = {
   type: 'spring' as const,
@@ -34,8 +26,8 @@ const PILL_SPRING = {
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<NavId>('about');
-  const [hoveredId, setHoveredId] = useState<NavId | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [hoveredId, setHoveredId] = useState<SectionId | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -68,46 +60,38 @@ export const Navbar: React.FC = () => {
     return null;
   };
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: NavId) => {
+  /** Projects and wins sit inside the horizontal strip, which knows where its chapters are. */
+  const goToSection = (id: SectionId, immediate = false) => {
+    const storyGoTo = (window as any).__storyGoTo;
+    if ((id === 'projects' || id === 'wins') && storyGoTo) return storyGoTo(id, immediate);
+    const el = getVisibleElementById(id);
+    if (!el) return;
+    if (immediate) (window as any).__lenis?.scrollTo(el, { immediate: true });
+    else smoothScrollTo(el);
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: SectionId) => {
     e.preventDefault();
     setMobileMenuOpen(false);
     setConnectOpen(false);
     setActiveSection(targetId);
-
-    const aboutGoTo = (window as any).__aboutGoTo;
-    if ((targetId === 'showcase' || targetId === 'about') && typeof aboutGoTo === 'function') {
-      aboutGoTo(targetId);
-      return;
-    }
-
-    if (targetId === 'showcase') {
-      const st = ScrollTrigger.getById('about-horizontal');
-      if (st) {
-        const targetScroll = st.start + 0.5 * (st.end - st.start);
-        smoothScrollTo(targetScroll);
-        return;
-      }
-      const el = getVisibleElementById('showcase');
-      if (el) smoothScrollTo(el);
-      return;
-    }
-
-    if (targetId === 'about') {
-      const st = ScrollTrigger.getById('about-horizontal');
-      if (st) {
-        smoothScrollTo(st.start);
-        return;
-      }
-      const el = getVisibleElementById('about');
-      if (el) smoothScrollTo(el);
-      return;
-    }
-
-    const targetEl = getVisibleElementById(targetId);
-    if (targetEl) {
-      smoothScrollTo(targetEl);
-    }
+    goToSection(targetId);
   };
+
+  // Arriving on /#projects: the sections aren't in the server HTML, so wait for them
+  useEffect(() => {
+    const id = SECTIONS.find((s) => `#${s.id}` === window.location.hash)?.id;
+    if (!id) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      const ready = getVisibleElementById('contact') && ScrollTrigger.getById('story-horizontal')?.end;
+      if (!ready && ++tries < 50) return;
+      clearInterval(timer);
+      if (window.scrollY < 100) goToSection(id, true);
+    }, 100);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(PORTFOLIO_DATA.personal.email);
@@ -164,38 +148,16 @@ export const Navbar: React.FC = () => {
         return prev === next ? prev : next;
       });
 
-      const st = ScrollTrigger.getById('about-horizontal');
-      if (st && scrollY >= st.start - 80 && scrollY <= st.end + 40) {
-        const chapter = (window as any).__aboutChapter;
-        const nextSection: NavId =
-          chapter === 'work'
-            ? 'showcase'
-            : chapter === 'accolades' || chapter === 'craft'
-            ? 'about'
-            : (scrollY - st.start) / Math.max(1, st.end - st.start) >= 0.28 &&
-              (scrollY - st.start) / Math.max(1, st.end - st.start) < 0.72
-            ? 'showcase'
-            : 'about';
-        setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
-      } else if (scrollY < 300) {
-        setActiveSection((prev) => (prev === 'about' ? prev : 'about'));
-      } else {
-        const triggerLine = window.innerHeight * 0.45;
-        const verticalSections: NavId[] = ['contact', 'experience', 'about'];
-        let resolved: NavId = 'about';
-
-        for (const id of verticalSections) {
+      const st = ScrollTrigger.getById('story-horizontal');
+      let current: SectionId | null = null;
+      if (st && scrollY >= st.start - 80) {
+        current = scrollY <= st.end + 40 ? (window as any).__storyChapter ?? 'projects' : 'wins';
+        for (const id of ['experience', 'about', 'contact'] as const) {
           const el = getVisibleElementById(id);
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= triggerLine) {
-              resolved = id;
-              break;
-            }
-          }
+          if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.45) current = id;
         }
-        setActiveSection((prev) => (prev === resolved ? prev : resolved));
       }
+      setActiveSection(current);
 
       rafId = requestAnimationFrame(syncScrollState);
     };
@@ -246,7 +208,7 @@ export const Navbar: React.FC = () => {
           className="hidden md:flex items-center gap-1 rounded-full bg-white/[0.03] p-1 border border-white/[0.06]"
           onMouseLeave={() => setHoveredId(null)}
         >
-          {NAV_ITEMS.map((item, idx) => {
+          {SECTIONS.map((item, idx) => {
             const isActive = activeSection === item.id;
             const isHovered = hoveredId === item.id;
             return (
@@ -457,7 +419,7 @@ export const Navbar: React.FC = () => {
             className="md:hidden fixed inset-x-4 top-16 bg-[#0c0c0c]/95 border border-white/15 rounded-2xl backdrop-blur-2xl z-40 p-6 shadow-2xl flex flex-col space-y-5 text-center pointer-events-auto origin-top"
           >
             <div className="flex flex-col space-y-3 font-display text-lg tracking-wider text-[#E8E5DF]">
-              {NAV_ITEMS.map((item) => {
+              {SECTIONS.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <a

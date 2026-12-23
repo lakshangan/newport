@@ -390,15 +390,15 @@ export default function TransmissionHero() {
             </p>
             <div className="tx-final__actions">
               <a
-                href="#about"
+                href="#projects"
                 className="tx-final__btn tx-final__btn--primary"
                 onClick={(e) => {
                   e.preventDefault();
-                  const about = document.getElementById('about');
-                  if (about) {
+                  const work = document.getElementById('projects');
+                  if (work) {
                     const lenis = (window as any).__lenis;
-                    if (lenis) lenis.scrollTo(about, { duration: 1.2 });
-                    else about.scrollIntoView({ behavior: 'smooth' });
+                    if (lenis) lenis.scrollTo(work, { duration: 1.2 });
+                    else work.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
               >

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { SIH_TITLE } from '@/lib/wins';
 import { StaggeredGrid, GridPhotoItem } from '@/components/ui/staggered-grid';
 
 const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
@@ -16,8 +17,8 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
   },
   sihPrize: {
     src: '/images/sihprize.JPG',
-    title: 'Smart India Hackathon Prize',
-    subtitle: 'NATIONAL WINNER // MINISTRY OF ED',
+    title: 'Smart India Hackathon Plaque',
+    subtitle: SIH_TITLE,
   },
   hblClass: {
     src: '/images/hblclass.JPG',
@@ -32,7 +33,7 @@ const UNIQUE_JOURNEY_ITEMS: Record<string, GridPhotoItem> = {
   delhiSih: {
     src: '/images/delhisih.jpg',
     title: 'Smart India Hackathon Delhi',
-    subtitle: 'NATIONAL FINALS // HARDWARE & AI',
+    subtitle: 'GRAND FINALE // SOFTWARE EDITION',
   },
   guestLecture: {
     src: '/guestLecture.jpg',
@@ -143,7 +144,7 @@ export const TechTicker: React.FC = () => {
         {/* Section Header */}
         <div className="space-y-2 border-b border-white/15 pb-6">
           <div className="text-xs font-mono tracking-widest text-[#C75B32]">
-            {'// 04 PROOF OF WORK & COMMUNITY'}
+            {'// PROOF OF WORK & COMMUNITY'}
           </div>
           <h2 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-white">
             PROOF OF WORK

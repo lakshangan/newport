@@ -16,6 +16,7 @@ import { HeroStatic } from '@/components/hero/HeroParts';
 import { DESKTOP_PORTRAIT_SRC, MOBILE_PORTRAIT } from '@/lib/heroImages';
 // Not dynamic: a lazy boundary would throw away its server HTML when isMobile changes mid-hydration
 import { MobilePortfolio } from '@/components/mobile/MobilePortfolio';
+import { Testimonials } from '@/components/testimonials/Testimonials';
 import { ClickSpark } from '@/components/ui/ClickSpark';
 
 // Desktop only. Until it loads, the server-rendered hero stays in place.
@@ -23,8 +24,11 @@ const HeroSection = dynamic(
   () => import('@/components/hero/HeroSection').then((m) => m.HeroSection),
   { ssr: false, loading: () => <HeroStatic /> }
 );
-const FlowAboutStorySection = dynamic(
-  () => import('@/components/about/FlowAboutStorySection').then((m) => m.FlowAboutStorySection)
+const WorkStorySection = dynamic(
+  () => import('@/components/work/WorkStorySection').then((m) => m.WorkStorySection)
+);
+const TechStackSection = dynamic(
+  () => import('@/components/about/TechStackSection').then((m) => m.TechStackSection)
 );
 const AchievementsShowcaseSection = dynamic(
   () => import('@/components/sections/AchievementsShowcaseSection').then((m) => m.AchievementsShowcaseSection)
@@ -200,23 +204,22 @@ export function HomeClient() {
           {/* Full-Screen Hero Section */}
           <HeroSection />
 
-          {/* Fun & Relatable Word-by-Word Scroll Reveal Manifesto */}
-          <TextRevealByWord text="<\ I build software, design systems, and turn ideas into products. I work across web, blockchain, AI, and interactive technology, constantly exploring new tools, solving complex problems. >" />
+          {/* Projects, then wins: one horizontal strip */}
+          <WorkStorySection />
 
-          {/* Section 01: Creative Passion & Engineering (I Love To Code / Build / Learn / Ship) */}
-          <ScrollAnimation />
-
-          {/* Flow Art Story Scroll Showcase (with integrated live BUILD camera zoom transition) */}
-          <FlowAboutStorySection />
-
-          {/* Floating Milestone Showcase (25+ Hackathons, 20+ Finalists, Intl Silambam Bronze) */}
+          {/* Wins, continued: the numbers and the photo archive */}
           <AchievementsShowcaseSection />
+          <TechTicker />
 
-          {/* Professional Experience Timeline */}
           <ExperienceSection />
 
-          {/* Proof of Work & Community Staggered Grid */}
-          <TechTicker />
+          <div id="about">
+            <TextRevealByWord text="<\ I build software, design systems, and turn ideas into products. I work across web, blockchain, AI, and interactive technology, constantly exploring new tools, solving complex problems. >" />
+            <ScrollAnimation />
+            <TechStackSection />
+          </div>
+
+          <Testimonials />
 
           {/* Interactive Cryptographic Decrypt Challenge */}
           <DecryptChallengeSection />

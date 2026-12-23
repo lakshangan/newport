@@ -24,9 +24,6 @@ export const cardReveal = (column: -1 | 0 | 1 = 0, delay = 0) => ({
   viewport: { once: true, margin: '0px 0px -8% 0px' },
 });
 
-/** Left card first, right card a beat later. */
-export const gridReveal = (index: number) => cardReveal(index % 2 ? 1 : -1, index % 2 ? 0.09 : 0);
-
 /** Counts up the first time it is seen. Server and no-motion visitors get the final value. */
 export const CountUp: React.FC<{ to: number; suffix?: string }> = ({ to, suffix = '' }) => {
   const ref = useRef<HTMLSpanElement>(null);
