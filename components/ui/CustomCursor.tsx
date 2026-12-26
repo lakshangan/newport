@@ -187,8 +187,8 @@ export function SmoothCursor({
       if (cursorTarget) {
         setIsHovered(true);
         const customText = cursorTarget.getAttribute('data-cursor');
-        if (customText) {
-          setHoverText(customText);
+        if (customText !== null) {
+          setHoverText(customText || null); // data-cursor="" means no label
         } else if (cursorTarget.tagName === 'A') {
           setHoverText('OPEN');
         } else if (
