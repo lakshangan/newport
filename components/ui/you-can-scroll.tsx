@@ -14,13 +14,16 @@ export default function ScrollAnimation() {
   const [index, setIndex] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const [visible, setVisible] = useState(false);
+
   useEffect(() => {
+    if (!visible) return;
     const timer = setInterval(() => {
       setIndex((prevIndex) => (prevIndex + 1) % WORD_ITEMS.length);
     }, 2000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [visible]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -33,6 +36,7 @@ export default function ScrollAnimation() {
     // Use IntersectionObserver to pause decoding when out of view
     const observer = new IntersectionObserver(
       ([entry]) => {
+        setVisible(entry.isIntersecting);
         if (entry.isIntersecting) {
           video.play().catch(() => {});
         } else {
@@ -43,7 +47,22 @@ export default function ScrollAnimation() {
     );
 
     observer.observe(video);
-    return () => observer.disconnect();
+
+    // Start the download one screen ahead instead of competing with the hero
+    const preloader = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        video.preload = 'auto';
+        preloader.disconnect();
+      },
+      { rootMargin: '100%' }
+    );
+    preloader.observe(video);
+
+    return () => {
+      observer.disconnect();
+      preloader.disconnect();
+    };
   }, []);
 
   const currentWord = WORD_ITEMS[index];
@@ -55,11 +74,10 @@ export default function ScrollAnimation() {
         <video
           ref={videoRef}
           src="/images/grok-video-977e7e29-8a81-4998-a90a-b71e113b8fd3.mp4"
-          autoPlay
           loop
           muted
           playsInline
-          preload="auto"
+          preload="none"
           className="w-full h-full object-cover filter brightness-105 contrast-100"
         />
       </div>

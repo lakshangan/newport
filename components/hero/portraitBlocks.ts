@@ -1,8 +1,7 @@
 /**
  * Portrait blocks — shaders and geometry for "an image as a field of 3D blocks".
  *
- * Shared by the desktop hero (PortraitAssembly, three.js) and the mobile hero
- * (MobilePortrait, plain WebGL), so this file must not import three.
+ * Used by the mobile hero (MobilePortrait, plain WebGL), so this file must not import three.
  *
  * Every block's front face samples the finished image, and at progress 1 the blocks sit flush on
  * a plane that exactly fills the camera. The last 3D frame therefore matches the flat image.

@@ -49,13 +49,14 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
   const isMobile = variant === 'mobile';
 
   const sizeClasses = isHero
-    ? 'px-3.5 py-1.5 text-[11px] font-mono tracking-wider rounded-full'
+    ? 'h-11 px-5 text-[13.5px] tracking-tight rounded-full'
     : isMobile
     ? 'flex-1 py-2.5 px-4 text-xs font-medium tracking-tight rounded-full justify-center'
     : 'px-5 py-3 text-xs sm:text-sm font-mono tracking-wider rounded-full';
 
-  const stateClasses =
-    state === 'done'
+  const stateClasses = isHero
+    ? 'border-transparent bg-[#ECE8E1] text-[#141312] hover:bg-[#E06D43]'
+    : state === 'done'
       ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
       : state === 'downloading'
       ? 'border-[#FFA266]/65 bg-[#E06D43]/15 text-[#F2EFE9]'
@@ -92,10 +93,10 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
       {/* Steady Icon with smooth CSS hover slide (zero flicker) */}
       <span className="relative z-10 flex items-center justify-center w-3.5 h-3.5 shrink-0">
         {state === 'done' ? (
-          <Check className="w-3.5 h-3.5 text-emerald-300 stroke-[2.5] transition-transform duration-300 scale-100" />
+          <Check className="w-3.5 h-3.5 stroke-[2.5] transition-transform duration-300 scale-100" />
         ) : (
           <Download
-            className={`w-3.5 h-3.5 text-[#FFA266] transition-transform duration-300 ${
+            className={`w-3.5 h-3.5 ${isHero ? '' : 'text-[#FFA266]'} transition-transform duration-300 ${
               state === 'downloading'
                 ? 'translate-y-0.5'
                 : 'group-hover:translate-y-0.5'

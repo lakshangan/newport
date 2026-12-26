@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -173,11 +174,12 @@ export function StaggeredGrid({
                 className="grid__item m-0 relative z-10 [perspective:800px] group cursor-pointer aspect-[3/4] w-full"
               >
                 <div className="grid__item-img w-full h-full [backface-visibility:hidden] rounded-xl overflow-hidden shadow-sm border border-zinc-800 bg-zinc-950 flex items-center justify-center transition-all duration-500 ease-out group-hover:scale-105 group-hover:shadow-xl group-hover:border-[#C75B32]/60">
-                  <img
+                  <Image
                     src={item.src}
                     alt={item.title || `Gallery shot ${i}`}
-                    className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105"
-                    loading="lazy"
+                    fill
+                    sizes="(min-width: 1024px) 15vw, (min-width: 768px) 20vw, 33vw"
+                    className="object-cover opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex flex-col justify-end p-2.5 sm:p-3 pointer-events-none">
                     {item.title && (

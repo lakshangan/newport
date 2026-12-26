@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DESKTOP_PORTRAIT_SRC } from '@/lib/heroImages';
-import { PortraitAssembly } from './PortraitAssembly';
+import { warmUp } from '@/lib/warmUp';
 
 /**
  * TransmissionEngine
@@ -10,8 +10,6 @@ import { PortraitAssembly } from './PortraitAssembly';
  *           glyph atlas. A circular "decoder lens" around the pointer shows the true render
  *           with chromatic aberration and warm amber rim; a click sends a scrambling shockwave
  *           through the grid.
- *  intro  — while `setIntro` is below 1, pass 2 is redirected into a texture and shown on a field
- *           of 3D blocks that fly in and lock together into the finished frame.
  */
 
 export const GLYPH_SETS = {
@@ -215,8 +213,9 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-/** While the blocks are in flight the portrait on them is frozen; it goes live again here. */
-const LIVE_FROM = 0.74;
+/** Under 8 frames a second for this many frames (3 s) means the GPU can't cope. */
+const SLOW_FRAMES = 24;
+const SLOW_MS = 3000;
 
 export type EngineStats = { fps: number; scale: number; cell: number };
 
@@ -231,6 +230,8 @@ export class TransmissionEngine {
   private atlas: THREE.CanvasTexture | null = null;
   private portraitTexture: THREE.Texture | null = null;
   private raf = 0;
+  private slowFrames = 0;
+  private slowSince = 0;
   private running = false;
   private start = performance.now();
   private last = performance.now();
@@ -256,18 +257,18 @@ export class TransmissionEngine {
   private pointer = { x: -9999, y: -9999, sx: -9999, sy: -9999, r: 0 };
   private ring = { r: 0, amp: 0 };
   private pulse = 0;
-  private intro = 1;
-  private frameStale = true; // the texture on the intro blocks needs redrawing
-  private assembly: PortraitAssembly | null = null;
-  private frameRT: THREE.WebGLRenderTarget | null = null;
   private autoYaw = 0;
   stats: EngineStats = { fps: 60, scale: 0.6, cell: 16 };
 
-  constructor(private canvas: HTMLCanvasElement, opts: { font: string; onPortrait?: () => void }) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    /** onTooSlow: called once if the scene can't hold a usable frame rate; the caller should dispose it. */
+    private opts: { font: string; onPortrait?: () => void; onTooSlow?: () => void },
+  ) {
     this.font = opts.font;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: window.devicePixelRatio < 2, // smooths the 3D intro's block edges
+      antialias: false, // only ever draws a full-screen quad
       alpha: false,
       powerPreference: 'high-performance',
     });
@@ -289,7 +290,6 @@ export class TransmissionEngine {
       }
       this.sceneMat.uniforms.uImage.value = tex;
       this.dirty = true;
-      this.frameStale = true;
       opts.onPortrait?.();
     }, undefined, () => opts.onPortrait?.());
 
@@ -373,10 +373,8 @@ export class TransmissionEngine {
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(this.w, this.h, false);
     this.asciiMat.uniforms.uRes.value.set(this.w * this.dpr, this.h * this.dpr);
-    this.frameRT?.setSize(Math.floor(this.w * this.dpr), Math.floor(this.h * this.dpr));
     this.sizeSceneTarget();
     this.dirty = true;
-    this.frameStale = true;
   }
 
   private sizeSceneTarget() {
@@ -422,48 +420,12 @@ export class TransmissionEngine {
     this.dirty = true;
   }
 
-  /** 0 = blocks scattered deep in space, 1 = the normal flat hero. */
-  setIntro(v: number) {
-    this.intro = v;
-    this.dirty = true;
-    if (v < 1 && !this.assembly) {
-      this.frameRT = new THREE.WebGLRenderTarget(
-        Math.floor(this.w * this.dpr),
-        Math.floor(this.h * this.dpr),
-        { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false },
-      );
-      this.assembly = new PortraitAssembly(this.frameRT.texture);
-      this.frameStale = true;
-    } else if (v >= 1) {
-      this.disposeIntro();
-    }
-  }
-
-  /** Sends the glyph shockwave out from the pointer, or the centre if it hasn't moved yet. */
-  landingPulse() {
-    const p = this.pointer;
-    if (p.sx < -999) {
-      p.x = p.sx = this.w / 2;
-      p.y = p.sy = this.h / 2;
-    }
-    this.pulseAt(p.x, p.y);
-  }
-
-  private disposeIntro() {
-    this.assembly?.dispose();
-    this.frameRT?.dispose();
-    this.assembly = null;
-    this.frameRT = null;
-  }
-
   private frame(now: number) {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     const t = (now - this.start) / 1000;
 
-    const holding = !!this.assembly && this.intro < LIVE_FROM;
-
-    if (!this.assembly) this.frameTimes.push(dt); // resolution only adapts to the normal render
+    this.frameTimes.push(dt);
     if (this.frameTimes.length > 40) {
       const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
       this.frameTimes.length = 0;
@@ -485,7 +447,7 @@ export class TransmissionEngine {
     p.sx += (p.x - p.sx) * ease;
     p.sy += (p.y - p.sy) * ease;
     p.r += (this.state.lensR - p.r) * (this.staticMode ? 1 : 1 - Math.pow(0.02, dt));
-    if (!this.staticMode && !holding) this.autoYaw += dt * 0.06;
+    if (!this.staticMode) this.autoYaw += dt * 0.06;
     this.ring.r += dt * Math.max(this.w, this.h) * 0.55;
     this.ring.amp *= Math.pow(0.3, dt);
     this.pulse *= Math.pow(0.12, dt);
@@ -520,36 +482,46 @@ export class TransmissionEngine {
     a.uRingAmp.value = this.ring.amp;
     this.stats.cell = this.state.cell;
 
-    if (!holding || this.frameStale) {
-      this.quad.material = this.sceneMat;
-      this.renderer.setRenderTarget(this.sceneRT);
-      this.renderer.render(this.scene, this.camera);
-      this.quad.material = this.asciiMat;
-      this.renderer.setRenderTarget(this.frameRT);
-      this.renderer.render(this.scene, this.camera);
-      this.frameStale = false;
-    }
-    if (this.assembly) {
-      this.assembly.update(this.intro, this.w / this.h);
-      this.renderer.setRenderTarget(null);
-      this.renderer.render(this.assembly.scene, this.camera);
-    }
+    this.quad.material = this.sceneMat;
+    this.renderer.setRenderTarget(this.sceneRT);
+    this.renderer.render(this.scene, this.camera);
+    this.quad.material = this.asciiMat;
+    this.renderer.setRenderTarget(null);
+    this.renderer.render(this.scene, this.camera);
     this.dirty = false;
+  }
+
+  private tooSlow(now: number) {
+    if (this.slowFrames++ === 0) this.slowSince = now;
+    if (this.slowFrames <= SLOW_FRAMES) return false;
+    this.slowFrames = 0;
+    return now - this.slowSince > SLOW_MS;
   }
 
   private loop = (now: number) => {
     if (!this.running) return;
+    if (this.tooSlow(now)) {
+      this.pause();
+      this.opts.onTooSlow?.();
+      return;
+    }
     const settling = Math.abs(this.pointer.r - this.state.lensR) > 0.5 || this.ring.amp > 0.01;
-    // Behind the preloader: draw once to warm up the shaders, then leave the GPU alone
-    const waiting = !!this.assembly && this.intro === 0 && !this.frameStale;
-    if (!waiting && (!this.staticMode || this.dirty || settling)) this.frame(now);
+    if (!this.staticMode || this.dirty || settling) this.frame(now);
     else this.last = now;
     this.raf = requestAnimationFrame(this.loop);
   };
 
+  /** Compiles the shaders off the main thread. Call before play(), which would otherwise stall on them. */
+  warmUp(): Promise<void> {
+    const mats = new THREE.Scene();
+    for (const mat of [this.sceneMat, this.asciiMat]) mats.add(new THREE.Mesh(this.quad.geometry, mat));
+    return warmUp(this.renderer, mats, this.camera);
+  }
+
   play() {
     if (this.running) return;
     this.running = true;
+    this.slowFrames = 0;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -561,7 +533,6 @@ export class TransmissionEngine {
 
   dispose() {
     this.pause();
-    this.disposeIntro();
     this.sceneRT.dispose();
     this.sceneMat.dispose();
     this.asciiMat.dispose();

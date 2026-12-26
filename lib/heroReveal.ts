@@ -1,6 +1,6 @@
 /**
- * Hand-off between the Preloader and the hero (desktop or mobile), so the preloader's expanding
- * aperture and the hero's 3D assembly play as one continuous camera move.
+ * Hand-off between the Preloader and the hero (desktop or mobile), so the two play as one
+ * continuous move: on desktop the name glides onto the hero wordmark, on phones an aperture opens.
  *
  * ready    — hero:      the portrait can be drawn (or never will be, if WebGL failed)
  * revealed — preloader: the aperture is opening
@@ -9,6 +9,9 @@
  * Pages that render the hero without a Preloader (e.g. /transmission) never claim the reveal,
  * so the hero plays its intro as soon as it is ready.
  */
+/** How long the desktop name takes to glide from the preloader to the hero. */
+export const NAME_GLIDE_S = 1;
+
 type Listener = () => void;
 
 function signal() {

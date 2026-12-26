@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { getImageProps } from 'next/image';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -23,7 +22,7 @@ const MobilePortfolio = dynamic(
 // Loaded on demand so phones never download three.js. The placeholder keeps the hero's height.
 const HeroSection = dynamic(
   () => import('@/components/hero/HeroSection').then((m) => m.HeroSection),
-  { ssr: false, loading: () => <div className="h-[240vh] bg-[#080808]" /> }
+  { ssr: false, loading: () => <div className="h-svh bg-[#080808]" /> }
 );
 const FlowAboutStorySection = dynamic(
   () => import('@/components/about/FlowAboutStorySection').then((m) => m.FlowAboutStorySection)
@@ -37,17 +36,12 @@ const ExperienceSection = dynamic(
 const TechTicker = dynamic(
   () => import('@/components/tech/TechTicker').then((m) => m.TechTicker)
 );
-const DecryptChallengeSection = dynamic(
-  () => import('@/components/cipher/DecryptChallengeSection').then((m) => m.DecryptChallengeSection)
-);
 const ContactSection = dynamic(
   () => import('@/components/contact/ContactSection').then((m) => m.ContactSection)
 );
 const Footer = dynamic(
   () => import('@/components/footer/Footer').then((m) => m.Footer)
 );
-
-const mobilePortrait = getImageProps(MOBILE_PORTRAIT).props;
 
 export default function Home() {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
@@ -71,15 +65,6 @@ export default function Home() {
     // Disable browser automatic scroll restoration so page loads cleanly from top without section offset corruption
     if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
-    }
-
-    // Record arrival timestamp for the 5-minute hint reveal timer
-    try {
-      if (!sessionStorage.getItem('portfolio_stay_start')) {
-        sessionStorage.setItem('portfolio_stay_start', String(Date.now()));
-      }
-    } catch {
-      // Ignore storage error
     }
 
     // Initialize Lenis Smooth Scroll with high-performance linear interpolation (lerp)
@@ -144,13 +129,7 @@ export default function Home() {
   return (
     <main className="relative min-h-screen bg-[#080808] text-[#E8E5DF] overflow-x-clip">
       {/* Start the hero photo with the HTML instead of after the scripts; each screen size gets its own */}
-      <link
-        rel="preload"
-        as="image"
-        media="(max-width: 767px)"
-        imageSrcSet={mobilePortrait.srcSet}
-        imageSizes={mobilePortrait.sizes}
-      />
+      <link rel="preload" as="image" media="(max-width: 767px)" href={MOBILE_PORTRAIT.src} />
       <link rel="preload" as="image" media="(min-width: 768px)" href={DESKTOP_PORTRAIT_SRC} crossOrigin="anonymous" />
 
       {/* Preloader whose aperture opens into the desktop or mobile hero */}
@@ -208,9 +187,6 @@ export default function Home() {
 
           {/* Proof of Work & Community Staggered Grid */}
           <TechTicker />
-
-          {/* Interactive Cryptographic Decrypt Challenge */}
-          <DecryptChallengeSection />
 
           {/* Dramatic Contact CTA */}
           <ContactSection />

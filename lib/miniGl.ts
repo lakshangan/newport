@@ -1,5 +1,5 @@
 /** Just enough WebGL for a single-program effect, so small canvases don't need three.js. */
-export function createProgram(gl: WebGLRenderingContext, vertex: string, fragment: string) {
+function linkProgram(gl: WebGLRenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()!;
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -12,6 +12,10 @@ export function createProgram(gl: WebGLRenderingContext, vertex: string, fragmen
     gl.deleteShader(shader); // freed together with the program
   }
   gl.linkProgram(program);
+  return program;
+}
+
+function checked(gl: WebGLRenderingContext, program: WebGLProgram) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const log = gl.getProgramInfoLog(program);
     gl.deleteProgram(program);
@@ -36,4 +40,21 @@ export function attribute(
     gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
   }
   return { buffer, location };
+}
+
+/** Compiles on the GPU driver's own threads where the browser allows it, instead of freezing the page. */
+export async function createProgram(gl: WebGLRenderingContext, vertex: string, fragment: string) {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  const program = linkProgram(gl, vertex, fragment);
+  if (parallel) {
+    const deadline = performance.now() + 4000;
+    while (
+      !gl.isContextLost() &&
+      !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) &&
+      performance.now() < deadline
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+    }
+  }
+  return checked(gl, program);
 }

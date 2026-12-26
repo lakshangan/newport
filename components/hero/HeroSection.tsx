@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import TransmissionHero from './TransmissionHero';
+import ParticleHero from './ParticleHero';
 
 export const HeroSection: React.FC = () => {
-  return <TransmissionHero />;
+  return <ParticleHero />;
 };
 
 export default HeroSection;

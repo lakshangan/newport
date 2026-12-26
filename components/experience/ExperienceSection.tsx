@@ -64,6 +64,7 @@ export const ExperienceSection: React.FC = () => {
                 src="/campus ambassador certificate.png"
                 alt="MyGov Campus Ambassador Certificate"
                 fill
+                sizes="(min-width: 640px) 420px, 100vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex items-end">
@@ -105,6 +106,7 @@ export const ExperienceSection: React.FC = () => {
                 src="/vodafone.png"
                 alt="Vodafone Idea Foundation Certificate"
                 fill
+                sizes="(min-width: 640px) 420px, 100vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex items-end">
@@ -146,6 +148,7 @@ export const ExperienceSection: React.FC = () => {
                 src="/image.png"
                 alt="FAMS Software Consultancy Certificate"
                 fill
+                sizes="(min-width: 640px) 420px, 100vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex items-end">
