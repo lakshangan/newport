@@ -6,7 +6,6 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { DeveloperDecorations } from '@/components/ui/DeveloperDecorations';
-import { CustomCursor } from '@/components/ui/CustomCursor';
 import { Navbar } from '@/components/navigation/Navbar';
 import { TextRevealByWord } from '@/components/ui/text-reveal';
 import ScrollAnimation from '@/components/ui/you-can-scroll';
@@ -160,9 +159,6 @@ export default function Home() {
         >
           {/* Subtle Developer Background Ambient Elements */}
           <DeveloperDecorations />
-
-          {/* Custom Subtle Dot Cursor */}
-          <CustomCursor />
 
           {/* Modern Cylinder Floating Navigation */}
           <Navbar />

@@ -82,7 +82,6 @@ export const SocialConnectCard: React.FC = () => {
             rel="noopener noreferrer"
             className="text-white/70 hover:text-white transition-colors duration-200 p-2.5 rounded-xl hover:bg-white/15 relative group"
             aria-label={item.name}
-            data-cursor=""
           >
             {item.icon}
             {/* Fits between the box and the sentence above it, centred on its own icon */}

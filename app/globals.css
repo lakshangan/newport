@@ -150,14 +150,6 @@ body {
   background: #C75B32;
 }
 
-/* Hide cursor default when custom cursor is active on fine pointer devices */
-@media (hover: hover) and (pointer: fine) {
-  body.custom-cursor-active,
-  body.custom-cursor-active * {
-    cursor: none !important;
-  }
-}
-
 /* Editorial Horizontal Line */
 .border-editorial {
   border-color: rgba(245, 245, 247, 0.12);

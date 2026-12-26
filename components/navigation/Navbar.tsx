@@ -241,7 +241,6 @@ export const Navbar: React.FC = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.94 }}
           className="group flex items-center space-x-1 font-display font-extrabold text-base sm:text-xl tracking-wider text-[#E8E5DF] hover:text-[#E06D43] transition-colors pl-1.5 pr-2 cursor-pointer"
-          data-cursor="HOME"
         >
           <AsciiGlitchRipple as="span" dur={900}>
             {PORTFOLIO_DATA.personal.shortName}
@@ -323,7 +322,6 @@ export const Navbar: React.FC = () => {
                 ? 'bg-[#E06D43] border-[#E06D43] text-[#080808]'
                 : 'bg-white/[0.08] hover:bg-[#E06D43]/20 border-white/15 hover:border-[#E06D43]/50 text-[#E8E5DF]'
             }`}
-            data-cursor="CONNECT"
           >
             <span className="relative flex h-2 w-2">
               <span

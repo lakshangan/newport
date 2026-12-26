@@ -79,7 +79,6 @@ export const ResumeDownloadButton: React.FC<ResumeDownloadButtonProps> = ({
       whileTap={{ scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 400, damping: 28 }}
       aria-label="Download Lakshan Ganesan Resume PDF"
-      data-cursor="RESUME"
       className={`group relative inline-flex items-center gap-2 overflow-hidden border transition-colors duration-300 select-none cursor-pointer backdrop-blur-md ${sizeClasses} ${stateClasses} ${className}`}
     >
       {/* Smooth single-pass progress fill during download */}
