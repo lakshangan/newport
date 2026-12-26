@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
 import { PORTFOLIO_DATA } from '@/lib/portfolioData';
 import { ShinyText } from '@/components/ui/ShinyText';
 import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
@@ -13,8 +12,6 @@ interface SocialItem {
 }
 
 export const SocialConnectCard: React.FC = () => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
   const socialLinks: SocialItem[] = [
     {
       name: 'GitHub',
@@ -66,6 +63,7 @@ export const SocialConnectCard: React.FC = () => {
             color="#FFFFFF"
             shineColor="#FFA266"
             speed={2.8}
+            className="pb-[0.15em] -mb-[0.15em]" // room for the tail of the g, which the shine would clip
           />
         </h3>
         <p className="font-mono text-xs sm:text-sm text-white/80 tracking-wider">
@@ -74,39 +72,27 @@ export const SocialConnectCard: React.FC = () => {
       </div>
 
       {/* Glassmorphic Dock Container */}
-      <div className="relative bg-black/50 border border-white/20 rounded-2xl px-5 sm:px-7 py-3.5 sm:py-4 flex items-center space-x-5 sm:space-x-8 shadow-2xl backdrop-blur-md">
-        {/* Animated Tooltip Popup */}
-        <AnimatePresence>
-          {hoveredIndex !== null && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.95 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="absolute -top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20"
-            >
-              <div className="relative bg-white text-black font-sans font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-xl whitespace-nowrap">
-                {socialLinks[hoveredIndex].name}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-white" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
+      <div className="relative bg-black/50 border border-white/20 rounded-2xl px-5 sm:px-7 py-3.5 sm:py-4 flex items-center gap-5 sm:gap-8 shadow-2xl backdrop-blur-md">
         {/* Social Icons List */}
-        {socialLinks.map((item, idx) => (
+        {socialLinks.map((item) => (
           <a
-            key={idx}
+            key={item.name}
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            onMouseEnter={() => setHoveredIndex(idx)}
-            onMouseLeave={() => setHoveredIndex(null)}
             className="text-white/70 hover:text-white transition-colors duration-200 p-2.5 rounded-xl hover:bg-white/15 relative group"
             aria-label={item.name}
-            data-cursor={item.name.toUpperCase()}
+            data-cursor=""
           >
             {item.icon}
+            {/* Fits between the box and the sentence above it, centred on its own icon */}
+            <span
+              aria-hidden="true"
+              className="absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 translate-y-1.5 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 pointer-events-none z-20 bg-white text-black font-sans font-bold text-xs leading-4 px-3 py-1 rounded-lg shadow-xl whitespace-nowrap"
+            >
+              {item.name}
+              <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-white" />
+            </span>
           </a>
         ))}
       </div>
