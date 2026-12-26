@@ -39,7 +39,7 @@
   overflow: clip; /* focus can never scroll the pinned stage */
   background: var(--tx-bg);
   touch-action: pan-y; /* vertical swipes scroll; taps and sideways drags interact */
-  cursor: crosshair;
+  cursor: default;
   user-select: none;
   -webkit-user-select: none;
 }

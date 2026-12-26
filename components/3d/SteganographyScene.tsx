@@ -24,7 +24,6 @@ export const SteganographyScene: React.FC = () => {
       className="w-full h-full min-h-[300px] bg-[#111111] border border-[#242424] p-6 font-mono text-xs relative flex flex-col justify-between overflow-hidden group cursor-crosshair"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      data-cursor="SCAN"
     >
       {/* Top Status Header */}
       <div className="flex justify-between items-center text-[10px] text-[#8E8B85] border-b border-[#242424] pb-2">
