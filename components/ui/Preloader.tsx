@@ -2,17 +2,19 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { claimHeroReveal, onHeroReady, startHeroReveal } from '@/lib/heroReveal';
+import { NAME_GLIDE_S, claimHeroReveal, onHeroReady, startHeroReveal } from '@/lib/heroReveal';
 import { attribute, createProgram } from '@/lib/miniGl';
 
 const TARGET_TEXT = 'LAKSHAN';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&';
+/** The hero wordmark reads "LAKSHAN G"; this letter joins on the way. */
+const HERO_EXTRA = 'G';
 const SUBTITLE = 'DATA LOADED.';
 
 const HERO_WAIT_MS = 2500; // longest we hold for the hero portrait
 const TIMING = {
-  full: { letterMs: 160, holdMs: 800, apertureS: 1.5 },
-  compact: { letterMs: 95, holdMs: 400, apertureS: 1.25 },
+  full: { letterMs: 80, holdMs: 270, apertureS: 0 },
+  compact: { letterMs: 60, holdMs: 250, apertureS: 1 },
 };
 
 // WebGL Sobel Edge Dissolve Shader
@@ -119,12 +121,12 @@ const coverFragmentShader = `
 `;
 
 /** The dark cover with the expanding hole. Draws only when asked to; null if WebGL is missing. */
-function createAperture(canvas: HTMLCanvasElement) {
+async function createAperture(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl', { antialias: false, depth: false });
   if (!gl) return null;
   let program: WebGLProgram;
   try {
-    program = createProgram(gl, coverVertexShader, coverFragmentShader);
+    program = await createProgram(gl, coverVertexShader, coverFragmentShader);
   } catch (err) {
     console.warn('[preloader]', err);
     return null;
@@ -177,9 +179,16 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
     if (!root || !canvasRef.current) return;
     const letters = Array.from(root.querySelectorAll<HTMLElement>('[data-preloader-letter]'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const aperture = reduced ? null : createAperture(canvasRef.current);
+    let ready: Awaited<ReturnType<typeof createAperture>> = null;
     let frameId = 0;
     let done = false;
+    let unmounted = false;
+    if (compact && !reduced) {
+      createAperture(canvasRef.current).then((a) => {
+        if (unmounted) a?.dispose();
+        else ready = a;
+      });
+    }
     let opened = false;
     let offReady = () => {};
     let exit: gsap.core.Timeline | null = null;
@@ -193,17 +202,62 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
     const finish = () => {
       if (done) return;
       done = true;
+      showWordmark();
       setScrollLock(false);
       startHeroReveal();
       setIsFinished(true);
       window.dispatchEvent(new CustomEvent('portfolio-loaded'));
     };
 
-    // Open the aperture: the camera pushes through the word and into the hero's 3D space
+    // The hero's own name stays hidden until the preloader's letters have landed on it
+    const wordmark = compact ? null : () => document.querySelector<HTMLElement>('.tx-techtext-container');
+    const showWordmark = () => {
+      const el = wordmark?.();
+      if (el) el.style.opacity = '';
+    };
+
+    /** Desktop: every letter flies to its place in the hero wordmark while the cover clears. */
+    const glide = (tl: gsap.core.Timeline) => {
+      const cover = root.querySelector('[data-preloader-cover]');
+      const subtitle = root.querySelector('[data-preloader-subtitle]');
+      const baselineEl = root.querySelector('[data-preloader-baseline]');
+      const target = wordmark?.();
+      const layout = target?.querySelector<HTMLElement>('.tech-text')?.dataset.layout;
+      tl.to(subtitle, { opacity: 0, y: 8, duration: 0.25, ease: 'power2.in' }, 0);
+      tl.to(cover, { opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 0.08);
+      if (!target || !layout || !baselineEl) {
+        tl.to(letters, { opacity: 0, duration: 0.4 }, 0.2);
+        return;
+      }
+      const { size, baseline, pens } = JSON.parse(layout) as { size: number; baseline: number; pens: number[] };
+      const box = target.getBoundingClientRect();
+      const fromBaseline = baselineEl.getBoundingClientRect().bottom;
+      const flying = [...letters, ...root.querySelectorAll<HTMLElement>('[data-preloader-extra]')];
+      const scale = size / parseFloat(getComputedStyle(flying[0]).fontSize);
+      const from = flying.map((el) => el.getBoundingClientRect());
+      const stagger = 0.03;
+      const duration = NAME_GLIDE_S - stagger * (flying.length - 1);
+      target.style.opacity = '0';
+      flying.forEach((el, i) => {
+        const at = i * stagger;
+        gsap.set(el, { transformOrigin: `0px ${fromBaseline - from[i].top}px`, willChange: 'transform' });
+        // Different eases across and down bend the path into a gentle arc
+        tl.to(el, { x: box.left + pens[i] - from[i].left, scale, duration, ease: 'power3.inOut' }, at);
+        tl.to(el, { y: box.top + baseline - fromBaseline, duration, ease: 'power2.inOut' }, at);
+      });
+      tl.to('[data-preloader-extra]', { opacity: 1, duration: 0.35, ease: 'none' }, NAME_GLIDE_S - 0.4);
+    };
+
+    // Phones open an aperture: the camera pushes through the word and into the hero's 3D space
     const play = () => {
       if (done) return;
       startHeroReveal();
+      const aperture = ready;
       exit = gsap.timeline({ onComplete: finish });
+      if (!compact && !reduced) {
+        glide(exit);
+        return;
+      }
       if (!aperture) {
         exit.to(root, { opacity: 0, duration: 0.5, ease: 'none' });
         return;
@@ -224,7 +278,7 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
         0
       );
 
-      if (compact && titleEl) {
+      if (titleEl) {
         // Mobile vibe: expand the logo into the hero aperture, then glide it into the navbar wordmark
         const targetLogo = document.querySelector<HTMLElement>('[data-mob-nav-logo]');
         const headerRect = targetLogo?.closest('header')?.getBoundingClientRect();
@@ -257,27 +311,6 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
             0.14
           )
           .to(titleEl, { opacity: 0, duration: 0.22, ease: 'power1.out' }, 0.78);
-      } else {
-        const middle = (TARGET_TEXT.length - 1) / 2;
-        const spread = 46;
-        gsap.set(letters, { willChange: 'transform, opacity' });
-        exit
-          .to(subtitleEl, { opacity: 0, z: -300, duration: 0.4, ease: 'power2.in' }, 0)
-          .to(
-            letters,
-            {
-              z: 760,
-              x: (i: number) => (i - middle) * spread,
-              y: (i: number) => (i % 2 ? 34 : -34),
-              rotationY: (i: number) => (i - middle) * -16,
-              rotationX: (i: number) => (i % 2 ? -22 : 22),
-              duration: 0.95,
-              ease: 'power2.in',
-              stagger: { each: 0.035, from: 'center' },
-            },
-            0
-          )
-          .to(letters, { opacity: 0, duration: 0.25, ease: 'none', stagger: { each: 0.035, from: 'center' } }, 0.68);
       }
     };
 
@@ -299,7 +332,7 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
 
     const startTime = Date.now();
     const scrambleInterval = 40; // ms between character scramble ticks
-    const initialScrambleDuration = 250; // ms initial delay before first character locks
+    const initialScrambleDuration = 200; // ms initial delay before first character locks
     let lastScrambleTime = 0;
 
     const updateAnimation = () => {
@@ -336,7 +369,9 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
       timers.forEach(clearTimeout);
       offReady();
       exit?.kill();
-      aperture?.dispose();
+      unmounted = true;
+      showWordmark();
+      ready?.dispose();
       setScrollLock(false);
     };
     // Runs once per page load; `compact` is only read at the start
@@ -349,37 +384,51 @@ export const Preloader: React.FC<{ compact?: boolean }> = ({ compact = false }) 
     <div
       ref={rootRef}
       className="fixed inset-0 z-[99999] text-white flex flex-col items-center justify-center overflow-hidden select-none touch-none"
-      style={{ backgroundColor: '#050505' }}
+      style={{ backgroundColor: compact ? '#050505' : 'transparent' }}
     >
-      {/* WebGL cover with the expanding Sobel-edge aperture */}
+      {!compact && <div data-preloader-cover className="absolute inset-0 bg-[#050505]" />}
+
+      {/* Phones: WebGL cover with the expanding Sobel-edge aperture */}
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 z-0 w-full h-full pointer-events-none" />
 
-      {/* Center stage: each letter is its own 3D layer so the camera can fly between them */}
-      <div
+            <div
         className="relative z-10 flex flex-col items-center justify-center text-center px-4"
-        style={{ perspective: '900px', transformStyle: 'preserve-3d' }}
       >
         <h1
           aria-label={TARGET_TEXT}
           data-preloader-title
-          className="font-mono font-bold tracking-widest uppercase text-white select-none"
+          className={`relative whitespace-nowrap uppercase select-none ${
+            compact ? 'font-mono font-bold tracking-widest text-white' : 'font-display font-normal text-[#F5F5F7]'
+          }`}
           style={{
-            fontSize: 'clamp(3rem, 8vw, 6rem)',
+            fontSize: compact ? 'clamp(3rem, 8vw, 6rem)' : 'clamp(6rem, 13vw, 13rem)',
+            letterSpacing: compact ? undefined : '0.04em',
             lineHeight: 1.1,
-            transformStyle: 'preserve-3d',
           }}
         >
           {Array.from(TARGET_TEXT, (char, i) => (
-            <span key={i} aria-hidden="true" data-preloader-letter className="inline-block">
-              {char}
+            // The hidden final letter holds the width, so the scramble never shifts its neighbours
+            <span key={i} aria-hidden="true" className="relative inline-block">
+              <span className="invisible">{char}</span>
+              <span data-preloader-letter className="absolute inset-0 flex justify-center">
+                {char}
+              </span>
             </span>
           ))}
+          {!compact && (
+            <>
+              <span data-preloader-baseline aria-hidden="true" className="inline-block h-0 w-0" />
+              <span data-preloader-extra aria-hidden="true" className="absolute left-full top-0 ml-[0.2em] opacity-0">
+                {HERO_EXTRA}
+              </span>
+            </>
+          )}
         </h1>
 
         {/* Subtitle: DATA LOADED. */}
         <div data-preloader-subtitle>
           <div
-            className={`mt-4 sm:mt-6 transition-all duration-500 ease-out transform ${
+            className={`mt-4 sm:mt-6 transition-all duration-300 ease-out transform ${
               showSubtitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
             }`}
           >

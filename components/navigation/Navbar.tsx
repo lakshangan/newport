@@ -156,6 +156,7 @@ export const Navbar: React.FC = () => {
     let rafId = 0;
 
     const syncScrollState = () => {
+      rafId = 0;
       const lenisScroll = (window as any).__lenis?.scroll;
       const scrollY = typeof lenisScroll === 'number' ? lenisScroll : window.scrollY;
 
@@ -196,12 +197,19 @@ export const Navbar: React.FC = () => {
         }
         setActiveSection((prev) => (prev === resolved ? prev : resolved));
       }
-
-      rafId = requestAnimationFrame(syncScrollState);
     };
 
-    rafId = requestAnimationFrame(syncScrollState);
-    return () => cancelAnimationFrame(rafId);
+    const requestSync = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncScrollState);
+    };
+    requestSync();
+    window.addEventListener('scroll', requestSync, { passive: true });
+    ScrollTrigger.addEventListener('refresh', requestSync);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', requestSync);
+      ScrollTrigger.removeEventListener('refresh', requestSync);
+    };
   }, []);
 
   return (
@@ -221,7 +229,7 @@ export const Navbar: React.FC = () => {
           scrolled
             ? 'py-1.5 sm:py-2 bg-[#080808]/90 border-white/20 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.09)]'
             : 'py-2 sm:py-2.5 bg-[#0c0c0c]/75 border-white/15 shadow-[0_14px_40px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]'
-        } backdrop-blur-2xl`}
+        } backdrop-blur-lg`}
       >
         {/* Left: Brand Identity */}
         <motion.a

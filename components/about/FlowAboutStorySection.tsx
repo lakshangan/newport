@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { HiddenClueWord } from '@/components/cipher/HiddenClueWord';
 import { cn } from '@/lib/utils';
 import { RailToc, type RailTocItem } from '@/components/ui/rail-toc';
 
@@ -87,7 +87,7 @@ const ACCOLADES: Accolade[] = [
     body: (
       <>
         Years of martial-arts training taught me precision, reaction speed, and{' '}
-        <HiddenClueWord word="discipline" clueIndex={2} /> — the stamina I bring to engineering builds.
+        discipline — the stamina I bring to engineering builds.
       </>
     ),
     meta: 'Physical Mastery · Focus',
@@ -209,10 +209,41 @@ const MaskedLine: React.FC<{ text: string; className?: string }> = ({ text, clas
   </span>
 );
 
-/** A live, scaled-down render of a deployed site that fills its frame. */
-const LivePreview: React.FC<{ url: string; title: string }> = ({ url, title }) => {
+/** How long the pointer must rest on a card, without scrolling, before its live site loads. */
+const LIVE_DELAY_MS = 450;
+
+/**
+ * A screenshot of a deployed site that fills its frame, replaced by the live site while the pointer
+ * rests on the card. Running every site at once halves the frame rate of the whole page.
+ */
+const LivePreview: React.FC<{ id: string; url: string; title: string }> = ({ id, url, title }) => {
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
+  const [live, setLive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const frame = innerRef.current?.closest('.h-frame');
+    if (!frame) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const enter = () => {
+      const y = window.scrollY;
+      clearTimeout(timer);
+      timer = setTimeout(() => (Math.abs(window.scrollY - y) < 2 ? setLive(true) : enter()), LIVE_DELAY_MS);
+    };
+    const leave = () => {
+      clearTimeout(timer);
+      setLive(false);
+      setLoaded(false);
+    };
+    frame.addEventListener('mouseenter', enter);
+    frame.addEventListener('mouseleave', leave);
+    return () => {
+      clearTimeout(timer);
+      frame.removeEventListener('mouseenter', enter);
+      frame.removeEventListener('mouseleave', leave);
+    };
+  }, []);
 
   useEffect(() => {
     const el = innerRef.current;
@@ -224,19 +255,25 @@ const LivePreview: React.FC<{ url: string; title: string }> = ({ url, title }) =
 
   return (
     <div ref={innerRef} className="h-parallax absolute -inset-[6%] will-change-transform">
-      <div
-        className="origin-top-left pointer-events-none select-none"
-        style={{ width: 1440, height: 900, transform: `scale(${scale})` }}
-      >
-        <iframe
-          src={url}
-          title={title}
-          className="w-full h-full border-0 bg-[#111]"
-          loading="lazy"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
-      </div>
+      <Image src={`/projects/${id}.webp`} alt="" fill sizes="40vw" className="object-cover object-top" />
+      {live && (
+        <div
+          className={cn(
+            'absolute left-0 top-0 origin-top-left pointer-events-none select-none transition-opacity duration-500',
+            loaded ? 'opacity-100' : 'opacity-0'
+          )}
+          style={{ width: 1440, height: 900, transform: `scale(${scale})` }}
+        >
+          <iframe
+            src={url}
+            title={title}
+            className="w-full h-full border-0 bg-[#111]"
+            onLoad={() => setLoaded(true)}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -496,11 +533,12 @@ export const FlowAboutStorySection: React.FC = () => {
           onUpdate: (self) => {
             scrollProgressRef.current = self.progress;
             scrollVelocityRef.current = self.getVelocity() / 1000;
-            if (percentRef.current) {
-              percentRef.current.textContent = String(Math.round(self.progress * 100)).padStart(2, '0');
+            const percent = String(Math.round(self.progress * 100)).padStart(2, '0');
+            if (percentRef.current && percentRef.current.textContent !== percent) {
+              percentRef.current.textContent = percent;
             }
 
-            const chapter = chapterAt(self.progress * getDistance() + window.innerWidth * 0.55);
+            const chapter = chapterAt(self.progress * (self.end - self.start) + window.innerWidth * 0.55);
             if (chapter !== lastChapter) {
               lastChapter = chapter;
             }
@@ -795,7 +833,7 @@ export const FlowAboutStorySection: React.FC = () => {
 
               <div className="h-reveal flex items-end justify-between gap-8">
                 <p className="max-w-[30ch] text-[15px] leading-relaxed text-white/55">
-                  Every card is live <HiddenClueWord word="proof" clueIndex={0} /> of shipped engineering. Click any card to launch the live page.
+                  Every card is live proof of shipped engineering. Click any card to launch the live page.
                 </p>
                 <a
                   href="https://github.com/lakshangan?tab=repositories"
@@ -828,7 +866,7 @@ export const FlowAboutStorySection: React.FC = () => {
                   className="h-frame relative block aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[#0b0b0b]"
                 >
                   <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]">
-                    <LivePreview url={p.url} title={p.plainTitle} />
+                    <LivePreview id={p.id} url={p.url} title={p.plainTitle} />
                   </div>
                   <div className="absolute inset-0 bg-[#080808]/20 transition-opacity duration-500 group-hover/card:opacity-0 pointer-events-none" />
                   <span className="absolute left-3 top-3 rounded-full bg-[#080808]/80 px-2.5 py-1 font-mono text-[10px] text-white/80 backdrop-blur-sm">

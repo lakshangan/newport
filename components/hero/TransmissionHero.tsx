@@ -4,12 +4,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import TechText from '@/components/ui/TechText';
-import { ResumeDownloadButton } from '@/components/ui/ResumeDownloadButton';
+import { HeroPanels } from './HeroPanels';
 import { GLYPH_SETS, TransmissionEngine, type GlyphSet } from './TransmissionEngine';
 import { canUse3D } from '@/lib/gpu';
 import { DESKTOP_PORTRAIT_SRC } from '@/lib/heroImages';
-import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
+import { NAME_GLIDE_S, onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
 import './transmission.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,8 +16,8 @@ gsap.registerPlugin(ScrollTrigger);
 const MONO = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace';
 const SETS = Object.keys(GLYPH_SETS) as GlyphSet[];
 
-/** Seconds for the portrait to fly in and assemble. Starts as the preloader's aperture opens. */
-const INTRO_DURATION = 2.9;
+/** Seconds into the intro at which the preloader's name lands on the wordmark. */
+const NAME_LANDS = NAME_GLIDE_S;
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -46,7 +45,6 @@ export default function TransmissionHero() {
   const lenisRef = useRef<Lenis | null>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
   const progressRef = useRef(0);
-  const introRef = useRef(0);
   const reduced = usePrefersReducedMotion();
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -62,7 +60,15 @@ export default function TransmissionHero() {
     let ro: ResizeObserver | null = null;
     let io: IntersectionObserver | null = null;
     let inView = true;
-    const onVis = () => (document.hidden || !inView ? engine?.pause() : engine?.play());
+    let warm = false; // shaders compiled
+    let portrait = false; // photo loaded
+    const onVis = () => {
+      if (document.hidden || !inView) engine?.pause();
+      else if (warm) engine?.play();
+    };
+    const checkReady = () => {
+      if (!disposed && warm && portrait) setHeroReady(true);
+    };
 
     // Where the 3D can't run, the hero is the photo it is made from
     const showPhoto = () => {
@@ -84,7 +90,10 @@ export default function TransmissionHero() {
       try {
         engine = new TransmissionEngine(canvas, {
           font: MONO,
-          onPortrait: () => !disposed && setHeroReady(true),
+          onPortrait: () => {
+            portrait = true;
+            checkReady();
+          },
           onTooSlow: showPhoto,
         });
       } catch (err) {
@@ -93,7 +102,6 @@ export default function TransmissionHero() {
       }
       engineRef.current = engine;
       engine.resize(stage.clientWidth, stage.clientHeight);
-      engine.setIntro(introRef.current);
       ro = new ResizeObserver(() => engine?.resize(stage.clientWidth, stage.clientHeight));
       ro.observe(stage);
       io = new IntersectionObserver(([e]) => {
@@ -103,8 +111,14 @@ export default function TransmissionHero() {
       if (trackRef.current) io.observe(trackRef.current);
       document.addEventListener('visibilitychange', onVis);
       canvas.addEventListener('webglcontextlost', onLost);
-      engine.play();
       setStatus('ready');
+      const start = () => {
+        if (disposed || !engine) return;
+        warm = true;
+        onVis();
+        checkReady();
+      };
+      engine.warmUp().then(start, start);
     });
 
     const onLost = (e: Event) => {
@@ -218,26 +232,22 @@ export default function TransmissionHero() {
     const track = trackRef.current;
     if (!track) return;
     let offReveal = () => {};
-    const setIntro = (v: number) => {
-      introRef.current = v;
-      engineRef.current?.setIntro(v);
-    };
-    setIntro(reduced ? 1 : 0);
 
     const ctx = gsap.context(() => {
       let intro: gsap.core.Timeline | null = null;
       if (!reduced) {
-        const fly = { p: 0 };
-        // Panels swing out of the same depth the portrait arrives from
-        const panel = { opacity: 0, z: -420, y: 40, transformPerspective: 900, duration: 1.3 };
+        // The portrait settles back while the name flies over it; the rest arrives as the name lands
         intro = gsap
           .timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: () => setHeroSettled(true) })
-          .to(fly, { p: 1, duration: INTRO_DURATION, ease: 'none', onUpdate: () => setIntro(fly.p) }, 0)
-          .call(() => engineRef.current?.landingPulse(), undefined, INTRO_DURATION * 0.8)
-          .from('.tx-name-panel-left', { ...panel, rotationY: 38 }, INTRO_DURATION * 0.68)
-          .from('.tx-bio-panel', { ...panel, rotationY: -38 }, INTRO_DURATION * 0.73)
-          .from('.tx-dock, .tx-hint', { opacity: 0, duration: 0.8 }, INTRO_DURATION * 0.8)
-          .from('.tx-dock button', { opacity: 0, duration: 1.2, stagger: 0.08 }, INTRO_DURATION * 0.8);
+          .fromTo(
+            '.tx-canvas, .tx-photo',
+            { scale: 1.07 },
+            { scale: 1, duration: NAME_LANDS + 0.4, ease: 'power3.out', clearProps: 'transform' },
+            0,
+          )
+          .from('.tx-name-meta', { opacity: 0, y: 10, duration: 0.7 }, NAME_LANDS - 0.1)
+          .from('.tx-bio-panel', { opacity: 0, y: 28, duration: 0.9 }, NAME_LANDS - 0.25)
+          .from('.tx-dock, .tx-hint', { opacity: 0, duration: 0.7 }, NAME_LANDS);
         offReveal = onHeroReveal(() => intro?.play());
       } else {
         offReveal = onHeroReveal(() => setHeroSettled(true));
@@ -330,63 +340,7 @@ export default function TransmissionHero() {
           )}
           <canvas ref={canvasRef} className="tx-canvas" aria-hidden="true" />
 
-          {/* Left Down: Developer Name with React Bits TechText wordmark */}
-          <div className="tx-name-panel-left" aria-label="Lakshan Ganesan">
-
-            <div className="tx-techtext-container">
-              <TechText
-                text="LAKSHAN G"
-                fontWeight={400}
-                fontSize={86}
-                letterSpacing={0.04}
-                align="left"
-                reveal="letter"
-                dashLength={4}
-                dashGap={2}
-                specks={16}
-                intro="none"
-                clickKick={true}
-                draggable={true}
-                guides={false}
-                sweep={false}
-                labels={false}
-                color="#F5F5F7"
-                accentColor="#FFA266"
-                fontFamily="'Bebas Neue', var(--font-display), sans-serif"
-                className="font-display"
-              />
-            </div>
-            <div className="tx-name-meta">
-              <span>FULL STACK DEVELOPER • AI &amp; WEB3</span>
-
-            </div>
-          </div>
-
-          {/* Right Down: Impactful Architectural Bio Card */}
-          <div className="tx-bio-panel" role="region" aria-label="About summary">
-            {/* Ambient Background Radial Glow */}
-            <div className="tx-bio-spotlight" aria-hidden="true" />
-
-            {/* Header: Section Eyebrow */}
-            <div className="tx-bio-header">
-              <span className="tx-bio-tag">ABOUT</span>
-              <span className="tx-bio-dot" aria-hidden="true" />
-            </div>
-
-            {/* Bio Copy */}
-            <p className="tx-bio-text">
-              I build full-stack web apps, AI tools, and Web3 products—focused on fast interfaces, clean architecture, and things people actually enjoy using.
-            </p>
-
-            {/* Hairline Technical Divider */}
-            <div className="tx-bio-divider" aria-hidden="true" />
-
-            {/* Footer: Resume CTA + Location/Year */}
-            <div className="tx-bio-footer">
-              <ResumeDownloadButton variant="hero" />
-
-            </div>
-          </div>
+          <HeroPanels />
 
           {/* Center Scroll Hint */}
           <div className="tx-hint" aria-hidden="true">

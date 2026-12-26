@@ -360,7 +360,7 @@ export const MobilePortfolio: React.FC = () => {
               WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, transparent 98%)',
             }}
           >
-            <MobilePortrait scrollY={scrollY} onArrive={() => setArrived(true)} />
+            <MobilePortrait onArrive={() => setArrived(true)} />
           </div>
           <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-[#050507] via-[#050507]/90 to-transparent" />
         </motion.div>

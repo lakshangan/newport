@@ -44,6 +44,11 @@
   -webkit-user-select: none;
 }
 
+/* The particle hero is one plain screen: it scrolls away instead of pinning */
+.tx-stage--dots {
+  position: relative;
+}
+
 .tx-canvas {
   position: absolute;
   inset: 0;
@@ -51,7 +56,7 @@
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 1.4s ease;
+  transition: opacity 0.4s ease;
 }
 
 .tx-photo {
@@ -280,174 +285,43 @@
   color: rgba(233, 230, 216, 0.25);
 }
 
-/* =========================================================================
-   Right-Down Impactful Bio Panel (Refined Architectural Glass Aesthetic)
-   ========================================================================= */
-
+/* Bio card, bottom right. Same solid surface and light button as the cards further down the page */
 .tx-bio-panel {
   position: absolute;
   bottom: clamp(32px, 5.5vw, 64px);
   right: clamp(24px, 4vw, 56px);
-  width: min(360px, calc(100vw - 48px));
+  width: min(372px, calc(100vw - 48px));
   z-index: 15;
-  text-align: right;
   pointer-events: auto;
-  padding: 18px 22px 16px;
-  border-radius: 20px;
-  background: rgba(10, 11, 14, 0.82);
-  border: 1px solid rgba(255, 162, 102, 0.22);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow:
-    0 24px 50px rgba(0, 0, 0, 0.7),
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 0 20px rgba(232, 128, 83, 0.08);
-  /* transform and opacity belong to GSAP; transitioning them here makes the intro lag */
-  transition: border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
+  padding: 26px;
+  border-radius: 28px;
+  background: #131211;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-sans), 'Inter', -apple-system, sans-serif;
 }
 
-.tx-bio-panel:hover {
-  border-color: rgba(255, 162, 102, 0.45);
-  box-shadow:
-    0 28px 60px rgba(0, 0, 0, 0.8),
-    0 1px 0 rgba(255, 255, 255, 0.16) inset,
-    0 0 35px rgba(232, 128, 83, 0.18);
-  transform: translateY(-2px);
-}
-
-.tx-bio-spotlight {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 85% 15%, rgba(255, 162, 102, 0.12), transparent 65%);
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.tx-bio-header {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  margin-bottom: 9px;
-  position: relative;
-  z-index: 1;
-}
-
-.tx-bio-tag {
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #FFA266;
-}
-
-.tx-bio-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #FFA266;
-  box-shadow: 0 0 8px rgba(255, 162, 102, 0.8);
+.tx-bio-lead {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  color: #f2efe9;
+  text-wrap: balance;
 }
 
 .tx-bio-text {
-  margin: 0;
-  font-family: var(--font-sans), 'Inter', -apple-system, sans-serif;
-  font-size: 13px;
-  line-height: 1.62;
-  color: #E9E6D8;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  text-align: right;
-  position: relative;
-  z-index: 1;
-}
-
-.tx-bio-divider {
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.08) 20%, rgba(255, 162, 102, 0.22) 80%, rgba(255, 162, 102, 0.4));
-  margin: 12px 0 10px;
-  position: relative;
-  z-index: 1;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: rgba(242, 239, 233, 0.62);
+  text-wrap: pretty;
 }
 
 .tx-bio-footer {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-  position: relative;
-  z-index: 1;
-}
-
-.tx-bio-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono), monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(233, 230, 216, 0.65);
-}
-
-.tx-bio-pulse-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 8px;
-  height: 8px;
-}
-
-.tx-bio-pulse-ring {
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background: #FFA266;
-  opacity: 0.5;
-  animation: tx-pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-}
-
-.tx-bio-pulse-core {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FFA266;
-  box-shadow: 0 0 8px #FFA266;
-}
-
-@keyframes tx-pulse-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.8;
-  }
-  60% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-.tx-bio-status-label {
-  color: rgba(233, 230, 216, 0.72);
-  font-weight: 500;
-}
-
-.tx-bio-status-sep {
-  color: rgba(255, 162, 102, 0.4);
-}
-
-.tx-bio-year {
-  color: #FFA266;
-  font-weight: 600;
+  margin-top: 24px;
 }
 
 .tx-dock button {
@@ -616,10 +490,13 @@
     left: 16px;
     width: auto;
     max-width: none;
-    padding: 14px 16px 12px;
+    padding: 20px;
+  }
+  .tx-bio-lead {
+    font-size: 18px;
   }
   .tx-bio-text {
-    font-size: 12px;
+    font-size: 13px;
   }
   .tx-top {
     grid-template-columns: 1fr auto;

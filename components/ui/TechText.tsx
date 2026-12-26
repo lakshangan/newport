@@ -328,11 +328,13 @@ export const TechText: React.FC<TechTextProps> = ({
       const previous = glyphs;
       glyphs = [];
       let prefix = '';
+      const pens: number[] = [];
       chars.forEach((char, i) => {
         prefix += char;
         const own = probe.measureText(char);
         const gx = x + probe.measureText(prefix).width - own.width;
         if (!char.trim()) return;
+        pens.push(gx);
         const base = {
           char,
           x: gx,
@@ -358,6 +360,8 @@ export const TechText: React.FC<TechTextProps> = ({
           dashes: sprite(s, next, base, true, ink)
         });
       });
+      // Read by the preloader, whose letters land exactly on these
+      container.dataset.layout = JSON.stringify({ size, baseline, pens });
       if (dragging >= 0 && glyphs[dragging]?.index !== previous[dragging]?.index) dragging = -1;
       if (frame.index >= 0 && glyphs[frame.index]?.char !== previous[frame.index]?.char) frame.index = -1;
       return next;

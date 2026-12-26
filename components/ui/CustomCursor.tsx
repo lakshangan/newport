@@ -243,7 +243,6 @@ export function SmoothCursor({
         top: cursorY,
         translateX: '-50%',
         translateY: '-50%',
-        rotate: rotation,
         scale: scale,
         zIndex: 99999,
         pointerEvents: 'none',
@@ -258,11 +257,11 @@ export function SmoothCursor({
       }}
     >
       <div className="relative">
-        {cursor}
+        <motion.div style={{ rotate: rotation }}>{cursor}</motion.div>
 
         {/* Floating Contextual Hover Badge */}
         {isHovered && hoverText && (
-          <div className="absolute left-8 top-2 pointer-events-none flex items-center px-2.5 py-1 rounded-full bg-[#111115]/90 border border-[#C75B32]/50 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-90 duration-150">
+          <div className="absolute left-10 top-10 pointer-events-none flex items-center px-2.5 py-1 rounded-full bg-[#111115]/90 border border-[#C75B32]/50 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-90 duration-150">
             <span className="text-[10px] font-mono tracking-widest font-bold text-[#E8E5DF] uppercase whitespace-nowrap">
               {hoverText}
             </span>

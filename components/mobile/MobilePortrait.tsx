@@ -2,276 +2,180 @@
 
 import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { MOBILE_PORTRAIT } from '@/lib/heroImages';
-import { animate, useReducedMotion, type MotionValue } from 'framer-motion';
-import {
-  blockFragmentShader,
-  blockInstances,
-  blockVertexShader,
-  boxVertices,
-  dolly,
-  type BlockOptions,
-} from '@/components/hero/portraitBlocks';
-import { attribute, createProgram } from '@/lib/miniGl';
+import { GATHER_S, ParticlePortrait } from '@/components/hero/ParticlePortrait';
+import { canUse3D } from '@/lib/gpu';
+import { MOBILE_PORTRAIT, MOBILE_PORTRAIT_MASK_SRC } from '@/lib/heroImages';
 import { onHeroReveal, setHeroReady, setHeroSettled } from '@/lib/heroReveal';
 
-const INTRO_S = 2.3;
-/** Intro progress at which the name and buttons start to arrive. */
-const ARRIVE_AT = 0.6;
-/** How far the portrait comes apart by the time it has scrolled away (1 = whole). */
-const SCROLLED_PROGRESS = 0.5;
+/** Seconds into the gathering at which the name and buttons start to arrive. */
+const ARRIVE_S = 1;
 
-// object-position of the photo, shared by the <img> and the shader so the two line up
+// object-position of the photo, shared by the <img> and the dots so the two line up
 const FOCUS_X = 0.5;
 const FOCUS_Y = 0.12;
 
-const BLOCKS: BlockOptions = {
-  cols: 30,
-  rows: 54,
-  debris: 110,
-  debrisRadius: [0.25, 1.3],
-  // Same crop as object-fit: cover, same look as the photo's contrast(1.04) filter
-  frameColor: `
-uniform vec4 uCrop;
-vec3 frameColor(vec2 uv) {
-  return clamp((texture2D(uFrame, uCrop.xy + uv * uCrop.zw).rgb - 0.5) * 1.04 + 0.5, 0.0, 1.0);
-}`,
-};
-
-function createRenderer(canvas: HTMLCanvasElement, img: HTMLImageElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!gl) throw new Error('WebGL2 unavailable');
-  const program = createProgram(
-    gl,
-    `precision highp float;
-attribute vec3 position;
-attribute vec3 normal;
-attribute vec2 uv;
-${blockVertexShader(BLOCKS)}`,
-    blockFragmentShader(BLOCKS),
-  );
-  gl.useProgram(program);
-
-  const box = boxVertices();
-  const blocks = blockInstances(BLOCKS);
-  const buffers = [
-    attribute(gl, program, 'position', box.position, 3),
-    attribute(gl, program, 'normal', box.normal, 3),
-    attribute(gl, program, 'uv', box.uv, 2),
-  ];
-  for (const [name, data, size] of [
-    ['aCell', blocks.aCell, 2],
-    ['aRand', blocks.aRand, 4],
-    ['aDebris', blocks.aDebris, 1],
-  ] as const) {
-    const instanced = attribute(gl, program, name, data, size);
-    gl.vertexAttribDivisor(instanced.location, 1);
-    buffers.push(instanced);
-  }
-
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.CULL_FACE);
-
-  const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const uProgress = uniform('uProgress');
-  const uDolly = uniform('uDolly');
-  const uAspect = uniform('uAspect');
-  const uCrop = uniform('uCrop');
-
-  return {
-    resize() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      const view = w / h;
-      const photo = img.naturalWidth / img.naturalHeight;
-      const cropW = Math.min(1, view / photo);
-      const cropH = Math.min(1, photo / view);
-      gl.uniform1f(uAspect, view);
-      gl.uniform4f(uCrop, (1 - cropW) * FOCUS_X, (1 - cropH) * (1 - FOCUS_Y), cropW, cropH);
-    },
-    draw(progress: number) {
-      gl.uniform1f(uProgress, progress);
-      gl.uniform1f(uDolly, dolly(progress));
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, box.count, blocks.count);
-    },
-    dispose() {
-      buffers.forEach(({ buffer }) => gl.deleteBuffer(buffer));
-      gl.deleteTexture(texture);
-      gl.deleteProgram(program);
-    },
-  };
-}
-
 /**
- * The mobile hero photo. It flies in as 3D blocks behind the preloader's aperture, and comes apart
- * again as you scroll past. At rest the real <img> is shown and nothing is drawn, so it costs no
- * battery. Without WebGL2, or with reduced motion, it is simply the photo.
+ * The mobile hero photo, drawn as dots. They gather behind the preloader's aperture, part under a
+ * finger (also while it scrolls) and burst away from a tap. Where the dots can't run it is the photo.
  */
-export const MobilePortrait: React.FC<{ scrollY: MotionValue<number>; onArrive: () => void }> = ({
-  scrollY,
-  onArrive,
-}) => {
+export const MobilePortrait: React.FC<{ onArrive: () => void }> = ({ onArrive }) => {
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion();
   const arriveRef = useRef(onArrive);
   arriveRef.current = onArrive;
 
   useEffect(() => {
     const img = imgRef.current;
     const canvas = canvasRef.current;
-    if (!img || !canvas) return;
+    // The portrait sits behind the hero's text, so touches are read from the section around both
+    const section = canvas?.closest('section');
+    if (!img || !canvas || !section) return;
 
-    let renderer: ReturnType<typeof createRenderer> | null = null;
-    let progress = 0;
-    let landed = false;
-    let frame = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let portrait: ParticlePortrait | null = null;
     let disposed = false;
-    let revealed = false;
+    let inView = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const cleanups: (() => void)[] = [];
 
     // A slow photo must not hold back the name, buttons and navigation
-    const offEarly = onHeroReveal(() => {
-      revealed = true;
-      if (!renderer) arriveRef.current();
-    });
-    cleanups.push(offEarly);
+    cleanups.push(
+      onHeroReveal(() => {
+        if (!portrait || still) arriveRef.current();
+      }),
+    );
 
-    const show = (p: number) => {
-      progress = p;
-      const whole = p >= 1;
-      renderer?.draw(p);
-      img.style.opacity = whole ? '1' : '0';
-      canvas.style.visibility = whole ? 'hidden' : 'visible';
-    };
-
-    const land = () => {
-      if (landed) return;
-      landed = true;
+    const showPhoto = () => {
+      if (disposed) return;
+      portrait?.dispose();
+      portrait = null;
+      img.style.opacity = '1';
+      canvas.style.visibility = 'hidden';
       arriveRef.current();
+      setHeroReady(true);
       setHeroSettled(true);
     };
 
-    const giveUp = () => {
-      renderer = null;
-      img.style.opacity = '1';
-      canvas.style.visibility = 'hidden';
+    const listen = () => {
+      const point = (e: TouchEvent, on: boolean) => {
+        const touch = e.changedTouches[0];
+        const box = canvas.getBoundingClientRect(); // moves and scales with the parallax
+        const scale = canvas.clientWidth / box.width;
+        const x = (touch.clientX - box.left) * scale;
+        const y = (touch.clientY - box.top) * scale;
+        portrait?.setPointer(x, y, on);
+        return [x, y] as const;
+      };
+      let from = { x: 0, y: 0 };
+      const start = (e: TouchEvent) => {
+        const { clientX, clientY } = e.changedTouches[0];
+        from = { x: clientX, y: clientY };
+        point(e, true);
+      };
+      const move = (e: TouchEvent) => void point(e, true);
+      const end = (e: TouchEvent) => {
+        const at = point(e, false);
+        const { clientX, clientY } = e.changedTouches[0];
+        const tapped = Math.hypot(clientX - from.x, clientY - from.y) < 10;
+        if (e.type === 'touchend' && tapped && !(e.target as HTMLElement).closest('a, button')) portrait?.burst(...at);
+      };
+      const events = { touchstart: start, touchmove: move, touchend: end, touchcancel: end };
+      for (const [name, fn] of Object.entries(events)) section.addEventListener(name, fn as EventListener, { passive: true });
+      cleanups.push(() => {
+        for (const [name, fn] of Object.entries(events)) section.removeEventListener(name, fn as EventListener);
+      });
     };
 
-    const start = () => {
+    const run = async () => {
       if (disposed) return;
-      if (!reduced && img.naturalWidth) {
-        try {
-          renderer = createRenderer(canvas, img);
-        } catch (err) {
-          console.warn('[mobile portrait]', err);
-        }
+      if (!img.naturalWidth || !canUse3D()) return showPhoto();
+      img.style.opacity = '0'; // even if the aperture is open already, the dots come first
+      let made: ParticlePortrait;
+      try {
+        made = await ParticlePortrait.create(canvas, {
+          photo: img,
+          mask: MOBILE_PORTRAIT_MASK_SRC,
+          grid: 560,
+          // Same crop as object-fit: cover
+          fit: (w, h, aspect) => {
+            const width = Math.max(w, h * aspect);
+            const height = width / aspect;
+            return [(w - width) * FOCUS_X, (h - height) * FOCUS_Y, width, height];
+          },
+          maxDpr: 3,
+          thrifty: true,
+          still,
+          onTooSlow: showPhoto,
+        });
+      } catch (err) {
+        console.warn('[mobile portrait] particles unavailable', err);
+        return showPhoto();
       }
-      if (!renderer) {
-        giveUp();
-        setHeroReady(true);
-        cleanups.push(onHeroReveal(land));
-        return;
-      }
+      if (disposed) return made.dispose();
+      portrait = made;
 
-      renderer.resize();
-      // Arrived after the aperture opened: the moment has passed, so just show the photo
-      if (revealed) land();
-      show(landed ? 1 : 0);
-      setHeroReady(true);
-
-      const ro = new ResizeObserver(() => {
-        renderer?.resize();
-        if (progress < 1) renderer?.draw(progress);
-      });
-      ro.observe(canvas);
-      cleanups.push(() => ro.disconnect());
-
-      const onLost = () => {
-        giveUp();
-        land();
+      const sync = () => {
+        if (document.hidden || !inView) portrait?.pause();
+        else portrait?.play();
       };
-      canvas.addEventListener('webglcontextlost', onLost);
-      cleanups.push(() => canvas.removeEventListener('webglcontextlost', onLost));
+      const ro = new ResizeObserver(() => portrait?.resize(canvas.clientWidth, canvas.clientHeight));
+      const io = new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        sync();
+      });
+      const lost = (e: Event) => {
+        e.preventDefault();
+        showPhoto();
+      };
+      portrait.resize(canvas.clientWidth, canvas.clientHeight);
+      ro.observe(canvas);
+      io.observe(canvas);
+      document.addEventListener('visibilitychange', sync);
+      canvas.addEventListener('webglcontextlost', lost);
+      cleanups.push(() => {
+        ro.disconnect();
+        io.disconnect();
+        document.removeEventListener('visibilitychange', sync);
+        canvas.removeEventListener('webglcontextlost', lost);
+      });
+      if (!still) listen();
 
-      let intro: ReturnType<typeof animate> | null = null;
-      cleanups.push(() => intro?.stop());
+      sync();
+      canvas.style.visibility = 'visible';
       cleanups.push(
         onHeroReveal(() => {
-          if (landed) return;
-          let arrived = false;
-          intro = animate(0, 1, {
-            duration: INTRO_S,
-            ease: 'linear',
-            onUpdate: (p) => {
-              if (landed || !renderer) return;
-              show(p);
-              if (p > ARRIVE_AT && !arrived) {
-                arrived = true;
-                arriveRef.current();
-              }
-            },
-            onComplete: land,
-          });
+          if (still) return setHeroSettled(true);
+          portrait?.assemble();
+          timers.push(setTimeout(() => arriveRef.current(), ARRIVE_S * 1000));
+          timers.push(setTimeout(() => setHeroSettled(true), GATHER_S * 1000));
         }),
       );
-
-      // Scrolling away takes the portrait apart; scrolling back rebuilds it
-      const onScroll = () => {
-        frame = 0;
-        if (!renderer) return;
-        const y = scrollY.get();
-        if (!landed) {
-          if (y < 8) return;
-          intro?.stop();
-          land();
-        }
-        const away = Math.min(1, Math.max(0, (y - 12) / (canvas.clientHeight * 0.8)));
-        const p = 1 - away * (1 - SCROLLED_PROGRESS);
-        if (p !== progress) show(p);
-      };
-      cleanups.push(
-        scrollY.on('change', () => {
-          if (!frame) frame = requestAnimationFrame(onScroll);
-        }),
-      );
+      setHeroReady(true);
     };
 
-    if (img.complete) start();
+    if (img.complete) run();
     else {
-      img.addEventListener('load', start, { once: true });
-      img.addEventListener('error', start, { once: true });
+      img.addEventListener('load', run, { once: true });
+      img.addEventListener('error', run, { once: true });
     }
 
     return () => {
       disposed = true;
-      img.removeEventListener('load', start);
-      img.removeEventListener('error', start);
-      cancelAnimationFrame(frame);
+      img.removeEventListener('load', run);
+      img.removeEventListener('error', run);
+      timers.forEach(clearTimeout);
       cleanups.forEach((fn) => fn());
-      renderer?.dispose();
+      portrait?.dispose();
       setHeroReady(false);
     };
-  }, [reduced, scrollY]);
+  }, []);
 
   return (
     <>
       <Image
         ref={imgRef}
         {...MOBILE_PORTRAIT}
+        alt={MOBILE_PORTRAIT.alt}
         priority
         className="object-cover object-[50%_12%] filter contrast-[1.04] brightness-100"
       />

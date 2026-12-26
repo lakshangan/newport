@@ -22,7 +22,6 @@ export const ContactSection: React.FC = () => {
           src="/images/mass.jpg"
           alt="Lakshan Ganesan Drone & Tech Photography"
           fill
-          priority
           className="object-cover object-[75%_center] sm:object-[68%_center] filter brightness-105 contrast-[1.02]"
           sizes="100vw"
         />
@@ -54,10 +53,6 @@ export const ContactSection: React.FC = () => {
               {copied ? '✓ COPIED' : 'CLICK TO COPY'}
             </span>
           </p>
-        </div>
-
-        <div className="text-right text-[11px] text-[#8E8B85]/60 tracking-widest uppercase">
-          <span>📍 BENGALURU, INDIA</span>
         </div>
       </div>
     </section>
